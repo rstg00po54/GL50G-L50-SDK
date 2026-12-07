@@ -1,0 +1,16 @@
+#This is the Layer Conversion File used for
+#importing DXF data into Allegro/APD.
+
+#CLASS!            SUBCLASS!                           DXF_LAYER!
+
+BOARD GEOMETRY!
+                   DIMENSION!                          BG_DIMENSION!
+                   OUTLINE!                            BG_OUTLINE!
+
+PACKAGE GEOMETRY!
+                   SILKSCREEN_TOP!                     PG_SILKSCREEN_TOP!
+
+PIN!
+                   TOP!                                PIN_TOP!
+
+#END

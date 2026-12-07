@@ -1,0 +1,261 @@
+##### Written on 2025/07/02 09:56:59 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	ov5640_lcd
+
+Constraint File(s) : 
+	F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 32 critical warning(s), 42 warning(s), out of 695 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+define_attribute {p:mem_dqs[1]} {PAP_IO_DIRECTION} {INOUT}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 686)] PAP_IO_DIRECTION is already defined in p:mem_dqs[1], new value INOUT will overwrite the current value.
+
+define_attribute {p:mem_dqs[1]} {PAP_IO_LOC} {N15}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 687)] PAP_IO_LOC is already defined in p:mem_dqs[1], new value N15 will overwrite the current value.
+
+define_attribute {p:mem_dqs[1]} {PAP_IO_VCCIO} {1.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 688)] PAP_IO_VCCIO is already defined in p:mem_dqs[1], new value 1.5 will overwrite the current value.
+
+define_attribute {p:mem_dqs[1]} {PAP_IO_STANDARD} {SSTL15D_I}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 689)] PAP_IO_STANDARD is already defined in p:mem_dqs[1], new value SSTL15D_I will overwrite the current value.
+
+define_attribute {p:mem_dqs[1]} {PAP_IO_DRIVE} {7.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 690)] PAP_IO_DRIVE is already defined in p:mem_dqs[1], new value 7.5 will overwrite the current value.
+
+define_attribute {p:mem_dqs[1]} {PAP_IO_NONE} {TRUE}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 691)] PAP_IO_NONE is already defined in p:mem_dqs[1], new value TRUE will overwrite the current value.
+
+define_attribute {p:mem_dqs[1]} {PAP_IO_SLEW} {SLOW}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 692)] PAP_IO_SLEW is already defined in p:mem_dqs[1], new value SLOW will overwrite the current value.
+
+define_attribute {p:mem_dqs[0]} {PAP_IO_DIRECTION} {INOUT}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 693)] PAP_IO_DIRECTION is already defined in p:mem_dqs[0], new value INOUT will overwrite the current value.
+
+define_attribute {p:mem_dqs[0]} {PAP_IO_LOC} {K17}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 694)] PAP_IO_LOC is already defined in p:mem_dqs[0], new value K17 will overwrite the current value.
+
+define_attribute {p:mem_dqs[0]} {PAP_IO_VCCIO} {1.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 695)] PAP_IO_VCCIO is already defined in p:mem_dqs[0], new value 1.5 will overwrite the current value.
+
+define_attribute {p:mem_dqs[0]} {PAP_IO_STANDARD} {SSTL15D_I}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 696)] PAP_IO_STANDARD is already defined in p:mem_dqs[0], new value SSTL15D_I will overwrite the current value.
+
+define_attribute {p:mem_dqs[0]} {PAP_IO_DRIVE} {7.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 697)] PAP_IO_DRIVE is already defined in p:mem_dqs[0], new value 7.5 will overwrite the current value.
+
+define_attribute {p:mem_dqs[0]} {PAP_IO_NONE} {TRUE}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 698)] PAP_IO_NONE is already defined in p:mem_dqs[0], new value TRUE will overwrite the current value.
+
+define_attribute {p:mem_dqs[0]} {PAP_IO_SLEW} {SLOW}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 699)] PAP_IO_SLEW is already defined in p:mem_dqs[0], new value SLOW will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[1]} {PAP_IO_DIRECTION} {INOUT}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 700)] PAP_IO_DIRECTION is already defined in p:mem_dqs_n[1], new value INOUT will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[1]} {PAP_IO_LOC} {N16}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 701)] PAP_IO_LOC is already defined in p:mem_dqs_n[1], new value N16 will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[1]} {PAP_IO_VCCIO} {1.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 702)] PAP_IO_VCCIO is already defined in p:mem_dqs_n[1], new value 1.5 will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[1]} {PAP_IO_STANDARD} {SSTL15D_I}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 703)] PAP_IO_STANDARD is already defined in p:mem_dqs_n[1], new value SSTL15D_I will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[1]} {PAP_IO_DRIVE} {7.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 704)] PAP_IO_DRIVE is already defined in p:mem_dqs_n[1], new value 7.5 will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[1]} {PAP_IO_NONE} {TRUE}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 705)] PAP_IO_NONE is already defined in p:mem_dqs_n[1], new value TRUE will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[1]} {PAP_IO_SLEW} {SLOW}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 706)] PAP_IO_SLEW is already defined in p:mem_dqs_n[1], new value SLOW will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[0]} {PAP_IO_DIRECTION} {INOUT}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 707)] PAP_IO_DIRECTION is already defined in p:mem_dqs_n[0], new value INOUT will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[0]} {PAP_IO_LOC} {K18}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 708)] PAP_IO_LOC is already defined in p:mem_dqs_n[0], new value K18 will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[0]} {PAP_IO_VCCIO} {1.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 709)] PAP_IO_VCCIO is already defined in p:mem_dqs_n[0], new value 1.5 will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[0]} {PAP_IO_STANDARD} {SSTL15D_I}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 710)] PAP_IO_STANDARD is already defined in p:mem_dqs_n[0], new value SSTL15D_I will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[0]} {PAP_IO_DRIVE} {7.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 711)] PAP_IO_DRIVE is already defined in p:mem_dqs_n[0], new value 7.5 will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[0]} {PAP_IO_NONE} {TRUE}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 712)] PAP_IO_NONE is already defined in p:mem_dqs_n[0], new value TRUE will overwrite the current value.
+
+define_attribute {p:mem_dqs_n[0]} {PAP_IO_SLEW} {SLOW}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 713)] PAP_IO_SLEW is already defined in p:mem_dqs_n[0], new value SLOW will overwrite the current value.
+
+define_attribute {p:mem_ck} {PAP_IO_DIRECTION} {OUTPUT}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 714)] PAP_IO_DIRECTION is already defined in p:mem_ck, new value OUTPUT will overwrite the current value.
+
+define_attribute {p:mem_ck} {PAP_IO_LOC} {G16}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 715)] PAP_IO_LOC is already defined in p:mem_ck, new value G16 will overwrite the current value.
+
+define_attribute {p:mem_ck} {PAP_IO_VCCIO} {1.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 716)] PAP_IO_VCCIO is already defined in p:mem_ck, new value 1.5 will overwrite the current value.
+
+define_attribute {p:mem_ck} {PAP_IO_STANDARD} {SSTL15D_I}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 717)] PAP_IO_STANDARD is already defined in p:mem_ck, new value SSTL15D_I will overwrite the current value.
+
+define_attribute {p:mem_ck} {PAP_IO_DRIVE} {7.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 718)] PAP_IO_DRIVE is already defined in p:mem_ck, new value 7.5 will overwrite the current value.
+
+define_attribute {p:mem_ck} {PAP_IO_NONE} {TRUE}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 719)] PAP_IO_NONE is already defined in p:mem_ck, new value TRUE will overwrite the current value.
+
+define_attribute {p:mem_ck} {PAP_IO_SLEW} {SLOW}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 720)] PAP_IO_SLEW is already defined in p:mem_ck, new value SLOW will overwrite the current value.
+
+define_attribute {p:mem_ck_n} {PAP_IO_DIRECTION} {OUTPUT}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 721)] PAP_IO_DIRECTION is already defined in p:mem_ck_n, new value OUTPUT will overwrite the current value.
+
+define_attribute {p:mem_ck_n} {PAP_IO_LOC} {G18}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 722)] PAP_IO_LOC is already defined in p:mem_ck_n, new value G18 will overwrite the current value.
+
+define_attribute {p:mem_ck_n} {PAP_IO_VCCIO} {1.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 723)] PAP_IO_VCCIO is already defined in p:mem_ck_n, new value 1.5 will overwrite the current value.
+
+define_attribute {p:mem_ck_n} {PAP_IO_STANDARD} {SSTL15D_I}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 724)] PAP_IO_STANDARD is already defined in p:mem_ck_n, new value SSTL15D_I will overwrite the current value.
+
+define_attribute {p:mem_ck_n} {PAP_IO_DRIVE} {7.5}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 725)] PAP_IO_DRIVE is already defined in p:mem_ck_n, new value 7.5 will overwrite the current value.
+
+define_attribute {p:mem_ck_n} {PAP_IO_NONE} {TRUE}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 726)] PAP_IO_NONE is already defined in p:mem_ck_n, new value TRUE will overwrite the current value.
+
+define_attribute {p:mem_ck_n} {PAP_IO_SLEW} {SLOW}
+	W: ConstraintEditor-4026: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 727)] PAP_IO_SLEW is already defined in p:mem_ck_n, new value SLOW will overwrite the current value.
+
+define_attribute {p:lcd_rgb[14]} {PAP_IO_LOC} {J1}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 116)] | Port lcd_rgb[14] has been placed at location J1, whose type is share pin.
+
+define_attribute {p:lcd_rgb[12]} {PAP_IO_LOC} {J3}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 130)] | Port lcd_rgb[12] has been placed at location J3, whose type is share pin.
+
+define_attribute {p:lcd_bl} {PAP_IO_LOC} {K4}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 221)] | Port lcd_bl has been placed at location K4, whose type is share pin.
+
+define_attribute {p:mem_dq[8]} {PAP_IO_LOC} {N17}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 400)] | Port mem_dq[8] has been placed at location N17, whose type is share pin.
+
+define_attribute {p:mem_dq[7]} {PAP_IO_LOC} {J18}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 407)] | Port mem_dq[7] has been placed at location J18, whose type is share pin.
+
+define_attribute {p:mem_dq[6]} {PAP_IO_LOC} {J16}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 414)] | Port mem_dq[6] has been placed at location J16, whose type is share pin.
+
+define_attribute {p:mem_dq[3]} {PAP_IO_LOC} {L18}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 435)] | Port mem_dq[3] has been placed at location L18, whose type is share pin.
+
+define_attribute {p:mem_dq[2]} {PAP_IO_LOC} {L17}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 442)] | Port mem_dq[2] has been placed at location L17, whose type is share pin.
+
+define_attribute {p:mem_dq[1]} {PAP_IO_LOC} {M18}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 449)] | Port mem_dq[1] has been placed at location M18, whose type is share pin.
+
+define_attribute {p:mem_dq[0]} {PAP_IO_LOC} {M16}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 456)] | Port mem_dq[0] has been placed at location M16, whose type is share pin.
+
+define_attribute {p:mem_dqs[0]} {PAP_IO_LOC} {K17}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 694)] | Port mem_dqs[0] has been placed at location K17, whose type is share pin.
+
+define_attribute {p:mem_dqs_n[0]} {PAP_IO_LOC} {K18}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 708)] | Port mem_dqs_n[0] has been placed at location K18, whose type is share pin.
+
+define_attribute {p:mem_a[13]} {PAP_IO_LOC} {C17}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 491)] | Port mem_a[13] has been placed at location C17, whose type is share pin.
+
+define_attribute {p:mem_a[12]} {PAP_IO_LOC} {D18}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 498)] | Port mem_a[12] has been placed at location D18, whose type is share pin.
+
+define_attribute {p:mem_a[11]} {PAP_IO_LOC} {G14}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 505)] | Port mem_a[11] has been placed at location G14, whose type is share pin.
+
+define_attribute {p:mem_a[10]} {PAP_IO_LOC} {E16}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 512)] | Port mem_a[10] has been placed at location E16, whose type is share pin.
+
+define_attribute {p:mem_a[9]} {PAP_IO_LOC} {G13}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 519)] | Port mem_a[9] has been placed at location G13, whose type is share pin.
+
+define_attribute {p:mem_a[8]} {PAP_IO_LOC} {H12}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 526)] | Port mem_a[8] has been placed at location H12, whose type is share pin.
+
+define_attribute {p:mem_a[7]} {PAP_IO_LOC} {F17}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 533)] | Port mem_a[7] has been placed at location F17, whose type is share pin.
+
+define_attribute {p:mem_a[4]} {PAP_IO_LOC} {E18}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 554)] | Port mem_a[4] has been placed at location E18, whose type is share pin.
+
+define_attribute {p:mem_a[2]} {PAP_IO_LOC} {F18}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 568)] | Port mem_a[2] has been placed at location F18, whose type is share pin.
+
+define_attribute {p:mem_a[1]} {PAP_IO_LOC} {H16}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 575)] | Port mem_a[1] has been placed at location H16, whose type is share pin.
+
+define_attribute {p:mem_a[0]} {PAP_IO_LOC} {H15}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 582)] | Port mem_a[0] has been placed at location H15, whose type is share pin.
+
+define_attribute {p:mem_ba[2]} {PAP_IO_LOC} {K13}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 589)] | Port mem_ba[2] has been placed at location K13, whose type is share pin.
+
+define_attribute {p:mem_ba[1]} {PAP_IO_LOC} {H14}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 596)] | Port mem_ba[1] has been placed at location H14, whose type is share pin.
+
+define_attribute {p:mem_ba[0]} {PAP_IO_LOC} {H13}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 603)] | Port mem_ba[0] has been placed at location H13, whose type is share pin.
+
+define_attribute {p:mem_ck} {PAP_IO_LOC} {G16}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 715)] | Port mem_ck has been placed at location G16, whose type is share pin.
+
+define_attribute {p:mem_ck_n} {PAP_IO_LOC} {G18}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 722)] | Port mem_ck_n has been placed at location G18, whose type is share pin.
+
+define_attribute {p:mem_cke} {PAP_IO_LOC} {D17}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 645)] | Port mem_cke has been placed at location D17, whose type is share pin.
+
+define_attribute {p:mem_cs_n} {PAP_IO_LOC} {F15}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 652)] | Port mem_cs_n has been placed at location F15, whose type is share pin.
+
+define_attribute {p:mem_rst_n} {PAP_IO_LOC} {F14}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 673)] | Port mem_rst_n has been placed at location F14, whose type is share pin.
+
+define_attribute {p:mem_we_n} {PAP_IO_LOC} {K12}
+	C: ConstraintEditor-2002: [F:/A_J_S/L50/change/40_ov5640_lcd/prj/source/ov5640_lcd_pin.fdc(line number: 680)] | Port mem_we_n has been placed at location K12, whose type is share pin.
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

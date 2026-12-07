@@ -1,0 +1,45 @@
+##### Written on 2025/07/08 10:21:06 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	top_e2prom
+
+Constraint File(s) : 
+	G:/L50LC/LC/50G/29_top_e2prom/prj/top_e2prom.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 2 critical warning(s), 0 warning(s), out of 32 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+define_attribute {p:iic_sda} {PAP_IO_LOC} {T5}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/29_top_e2prom/prj/top_e2prom.fdc(line number: 3)] | Port iic_sda has been placed at location T5, whose type is share pin.
+
+define_attribute {p:iic_scl} {PAP_IO_LOC} {R5}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/29_top_e2prom/prj/top_e2prom.fdc(line number: 10)] | Port iic_scl has been placed at location R5, whose type is share pin.
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

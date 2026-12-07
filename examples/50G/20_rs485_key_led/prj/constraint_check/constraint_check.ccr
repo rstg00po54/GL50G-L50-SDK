@@ -1,0 +1,39 @@
+##### Written on 2025/07/28 15:08:41 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	rs485_key_led
+
+Constraint File(s) : 
+	G:/L50LC/LC/50G/20_rs485_key_led/prj/rs485_key_led.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 0 critical warning(s), 0 warning(s), out of 47 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

@@ -1,0 +1,39 @@
+##### Written on 2025/05/23 10:22:30 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	hs_ad_da
+
+Constraint File(s) : 
+	C:/work/work_z/hs_ad_da/prj/hs_ad_da.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 0 critical warning(s), 0 warning(s), out of 126 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

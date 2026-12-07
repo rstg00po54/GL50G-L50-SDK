@@ -1,0 +1,40 @@
+F:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v {1 {vlog -work work -vopt -stats=none F:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+-- Compiling module clk_div
+
+Top level modules:
+	clk_div
+
+} {} {}} F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v {1 {vlog -work work -vopt -stats=none F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+-- Compiling module lcd_display
+
+Top level modules:
+	lcd_display
+
+} {} {}} F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v {1 {vlog -work work -vopt -stats=none F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+-- Compiling module lcd_driver
+
+Top level modules:
+	lcd_driver
+
+} {} {}} F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v {1 {vlog -work work -vopt -stats=none F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+-- Compiling module lcd_rgb_char
+
+Top level modules:
+	lcd_rgb_char
+
+} {} {}} F:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v {1 {vlog -work work -vopt -stats=none F:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+-- Compiling module rd_id
+
+Top level modules:
+	rd_id
+
+} {} {}} F:/A_J_S/L50/lcd_rgb_char/sim/tb/tb_lcd_rgb_char.v {0 {vlog -work work -vopt -stats=none F:/A_J_S/L50/lcd_rgb_char/sim/tb/tb_lcd_rgb_char.v
+Model Technology ModelSim SE-64 vlog 2020.4 Compiler 2020.10 Oct 13 2020
+** Error: (vlog-13069) F:/A_J_S/L50/lcd_rgb_char/sim/tb/tb_lcd_rgb_char.v(2): near "2": syntax error, unexpected INTEGER NUMBER, expecting class.
+
+} {3.0 4.0} {}}

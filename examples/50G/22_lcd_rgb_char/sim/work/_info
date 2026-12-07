@@ -1,0 +1,126 @@
+m255
+K4
+z2
+!s11f vlog 2020.4 2020.10, Oct 13 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+dF:/A_J_S/L50/lcd_rgb_colorbar/sim
+vclk_div
+Z0 !s110 1750124706
+!i10b 1
+!s100 MFKREN?L_;U37kAdWIOh73
+Z1 !s11b Dg1SIo80bB@j0V0VzS_@n1
+IAFl_G;dmfdc^OHJLg?U9_0
+Z2 dF:/A_J_S/L50/lcd_rgb_char/sim
+Z3 w1596531798
+8F:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v
+!i122 0
+L0 24 44
+Z4 VDg1SIo80bB@j0V0VzS_@n1
+Z5 OL;L;2020.4;71
+r1
+!s85 0
+31
+Z6 !s108 1750124706.000000
+!s107 F:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v|
+!i113 0
+Z7 o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z8 tCvgOpt 0
+vlcd_display
+R0
+!i10b 1
+!s100 U@SSCo@OHEfDj3g`4Ln:K1
+R1
+In26hKmU:=SQGl3A=nlR>U2
+R2
+w1659509358
+8F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v
+!i122 1
+L0 23 116
+R4
+R5
+r1
+!s85 0
+31
+R6
+!s107 F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v|
+!i113 0
+R7
+R8
+vlcd_driver
+R0
+!i10b 1
+!s100 5FaTV0cc7>KGFfV9=;IIN2
+R1
+I_doo=n<nH=Doh4hW`DW]43
+R2
+R3
+8F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v
+!i122 2
+L0 24 222
+R4
+R5
+r1
+!s85 0
+31
+R6
+!s107 F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v|
+!i113 0
+R7
+R8
+vlcd_rgb_char
+R0
+!i10b 1
+!s100 3_n97mj]on8[_J7OciT>O2
+R1
+IEYVS2NN16m_kdLN:>W9`m0
+R2
+w1596531800
+8F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v
+!i122 3
+L0 24 79
+R4
+R5
+r1
+!s85 0
+31
+R6
+!s107 F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v|
+!i113 0
+R7
+R8
+vrd_id
+R0
+!i10b 1
+!s100 FZhR;`c3iGeXz]<oZPGiP0
+R1
+IWf5<>ZN4>P3i7[lO<h_<g3
+R2
+w1667637749
+8F:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v
+!i122 4
+L0 23 36
+R4
+R5
+r1
+!s85 0
+31
+R6
+!s107 F:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v|
+!i113 0
+R7
+R8

@@ -1,0 +1,42 @@
+##### Written on 2025/07/08 11:01:00 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	top_traffic
+
+Constraint File(s) : 
+	G:/L50LC/LC/50G/39_top_traffic/prj/top_traffic.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 1 critical warning(s), 0 warning(s), out of 137 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+define_attribute {p:led[3]} {PAP_IO_LOC} {K4}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/39_top_traffic/prj/top_traffic.fdc(line number: 17)] | Port led[3] has been placed at location K4, whose type is share pin.
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

@@ -1,0 +1,57 @@
+##### Written on 2025/05/22 09:25:40 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	mipi_dsi_colorbar
+
+Constraint File(s) : 
+	G:/L50LC/50G/mipi_dsi_colorbar_25__origin/prj/mipi_dsi_colorbar.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 6 critical warning(s), 0 warning(s), out of 85 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+define_attribute {p:mipi_dsi_data_n[3]} {PAP_IO_LOC} {V5}
+	C: ConstraintEditor-2002: [G:/L50LC/50G/mipi_dsi_colorbar_25__origin/prj/mipi_dsi_colorbar.fdc(line number: 6)] | Port mipi_dsi_data_n[3] has been placed at location V5, whose type is share pin.
+
+define_attribute {p:mipi_dsi_data_n[2]} {PAP_IO_LOC} {T3}
+	C: ConstraintEditor-2002: [G:/L50LC/50G/mipi_dsi_colorbar_25__origin/prj/mipi_dsi_colorbar.fdc(line number: 12)] | Port mipi_dsi_data_n[2] has been placed at location T3, whose type is share pin.
+
+define_attribute {p:mipi_dsi_data_n[1]} {PAP_IO_LOC} {P6}
+	C: ConstraintEditor-2002: [G:/L50LC/50G/mipi_dsi_colorbar_25__origin/prj/mipi_dsi_colorbar.fdc(line number: 18)] | Port mipi_dsi_data_n[1] has been placed at location P6, whose type is share pin.
+
+define_attribute {p:mipi_dsi_data_p[3]} {PAP_IO_LOC} {U5}
+	C: ConstraintEditor-2002: [G:/L50LC/50G/mipi_dsi_colorbar_25__origin/prj/mipi_dsi_colorbar.fdc(line number: 30)] | Port mipi_dsi_data_p[3] has been placed at location U5, whose type is share pin.
+
+define_attribute {p:mipi_dsi_data_p[2]} {PAP_IO_LOC} {R3}
+	C: ConstraintEditor-2002: [G:/L50LC/50G/mipi_dsi_colorbar_25__origin/prj/mipi_dsi_colorbar.fdc(line number: 36)] | Port mipi_dsi_data_p[2] has been placed at location R3, whose type is share pin.
+
+define_attribute {p:mipi_dsi_data_p[1]} {PAP_IO_LOC} {N5}
+	C: ConstraintEditor-2002: [G:/L50LC/50G/mipi_dsi_colorbar_25__origin/prj/mipi_dsi_colorbar.fdc(line number: 42)] | Port mipi_dsi_data_p[1] has been placed at location N5, whose type is share pin.
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

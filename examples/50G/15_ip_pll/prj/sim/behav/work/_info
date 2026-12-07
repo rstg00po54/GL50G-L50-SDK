@@ -1,0 +1,91 @@
+m255
+K4
+z2
+!s11f vlog 2020.4 2020.10, Oct 13 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dE:/work_z/ip_pll/prj/sim/behav
+T_opt
+!s110 1747200182
+V8C7UUmF67gN0hj98:h`7D2
+04 7 4 work pll_clk fast 0
+04 8 4 work pll_test fast 0
+04 11 4 work tb_pll_test fast 0
+=1-047c1686bc0a-682428b6-21a-1064
+o-quiet -auto_acc_if_foreign -work work -L work -L usim -L adc -L ddrc -L ddrphy -L hsst_e2 -L iolhr_dft -L ipal_e1 -L pciegen2 +acc
+Z1 tCvgOpt 0
+n@_opt
+OL;O;2020.4;71
+vpll_clk
+Z2 !s110 1747200156
+!i10b 1
+!s100 f:694T@`7a_Mi0UieJhLT3
+Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+IQMJjd]9V8Ho_9VKOIFV<S3
+R0
+w1747190184
+8E:/work_z/ip_pll/prj/ipcore/pll_clk/pll_clk.v
+FE:/work_z/ip_pll/prj/ipcore/pll_clk/pll_clk.v
+!i122 0
+L0 18 284
+Z4 VDg1SIo80bB@j0V0VzS_@n1
+Z5 OL;L;2020.4;71
+r1
+!s85 0
+31
+Z6 !s108 1747200156.000000
+Z7 !s107 E:/work_z/ip_pll/sim/tb/tb_pll_test.v|E:/work_z/ip_pll/prj/ipcore/pll_clk/pll_clk.v|E:/work_z/ip_pll/rtl/pll_test.v|
+Z8 !s90 -reportprogress|300|-work|work|E:/work_z/ip_pll/rtl/pll_test.v|E:/work_z/ip_pll/prj/ipcore/pll_clk/pll_clk.v|E:/work_z/ip_pll/sim/tb/tb_pll_test.v|
+!i113 0
+Z9 o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R1
+vpll_test
+R2
+!i10b 1
+!s100 X[UOM>6]nZ><V<emD^4gU2
+R3
+IWLNOdl0HID7RDh3<13h0?1
+R0
+w1747190835
+8E:/work_z/ip_pll/rtl/pll_test.v
+FE:/work_z/ip_pll/rtl/pll_test.v
+!i122 0
+L0 23 32
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vtb_pll_test
+R2
+!i10b 1
+!s100 QK;YPbzWeB0FT3i<;N`k>1
+R3
+I6hk:`54mZ]K[bMaa2EY:W1
+R0
+w1747199897
+8E:/work_z/ip_pll/sim/tb/tb_pll_test.v
+FE:/work_z/ip_pll/sim/tb/tb_pll_test.v
+!i122 0
+L0 24 47
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1

@@ -1,0 +1,51 @@
+##### Written on 2025/07/08 10:06:23 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	hdmi_colorbar_top
+
+Constraint File(s) : 
+	G:/L50LC/LC/50G/23_hdmi_colorbar_top/prj/hdmi_colorbar_top.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 4 critical warning(s), 0 warning(s), out of 66 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+define_attribute {p:tmds_data_n[2]} {PAP_IO_LOC} {V13}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/23_hdmi_colorbar_top/prj/hdmi_colorbar_top.fdc(line number: 2)] | Port tmds_data_n[2] has been placed at location V13, whose type is share pin.
+
+define_attribute {p:tmds_data_n[0]} {PAP_IO_LOC} {V16}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/23_hdmi_colorbar_top/prj/hdmi_colorbar_top.fdc(line number: 16)] | Port tmds_data_n[0] has been placed at location V16, whose type is share pin.
+
+define_attribute {p:tmds_data_p[2]} {PAP_IO_LOC} {U13}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/23_hdmi_colorbar_top/prj/hdmi_colorbar_top.fdc(line number: 23)] | Port tmds_data_p[2] has been placed at location U13, whose type is share pin.
+
+define_attribute {p:tmds_data_p[0]} {PAP_IO_LOC} {U16}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/23_hdmi_colorbar_top/prj/hdmi_colorbar_top.fdc(line number: 37)] | Port tmds_data_p[0] has been placed at location U16, whose type is share pin.
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

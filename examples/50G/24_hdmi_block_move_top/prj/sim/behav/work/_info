@@ -1,0 +1,228 @@
+m255
+K4
+z2
+!s11f vlog 2020.4 2020.10, Oct 13 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dF:/A_J_S/L50/18_hdmi_block_move_top/prj/sim/behav
+T_opt
+!s110 1750145099
+V7c0JcEkAA@IRA311OnG753
+04 22 4 work tb_top_hdmi_block_move fast 0
+04 7 4 usim GTP_GRS fast 0
+=1-581122d054b5-6851184b-146-5918
+o-quiet -auto_acc_if_foreign -work work -L work -L usim -L adc -L ddrc -L ddrphy -L hsst_e2 -L iolhr_dft -L ipal_e1 -L pciegen2 +acc
+Z1 tCvgOpt 0
+n@_opt
+OL;O;2020.4;71
+vasyn_rst_syn
+Z2 !s110 1750145098
+!i10b 1
+!s100 EOOCgTnZalXCJkaCUU5382
+Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+I[VLm[[KUg[@751W0fLD0=1
+R0
+w1658282273
+8F:/A_J_S/L50/18_hdmi_block_move_top/rtl/asyn_rst_syn.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/rtl/asyn_rst_syn.v
+!i122 0
+L0 23 29
+Z4 VDg1SIo80bB@j0V0VzS_@n1
+Z5 OL;L;2020.4;71
+r1
+!s85 0
+31
+Z6 !s108 1750145098.000000
+Z7 !s107 F:/A_J_S/L50/18_hdmi_block_move_top/sim/tb/tb_top_hdmi_block_move.v|F:/A_J_S/L50/18_hdmi_block_move_top/prj/ipcore/pll_clk/pll_clk.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/video_driver.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/video_display.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/serializer_10_to_1.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/hdmi_block_move_top.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/dvi_transmitter_top.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/dvi_encoder.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/asyn_rst_syn.v|
+Z8 !s90 -reportprogress|300|-work|work|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/asyn_rst_syn.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/dvi_encoder.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/dvi_transmitter_top.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/hdmi_block_move_top.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/serializer_10_to_1.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/video_display.v|F:/A_J_S/L50/18_hdmi_block_move_top/rtl/video_driver.v|F:/A_J_S/L50/18_hdmi_block_move_top/prj/ipcore/pll_clk/pll_clk.v|F:/A_J_S/L50/18_hdmi_block_move_top/sim/tb/tb_top_hdmi_block_move.v|
+!i113 0
+Z9 o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R1
+vdvi_encoder
+R2
+!i10b 1
+!s100 CXOen;k;7So;ine24YMkZ2
+R3
+I8Cm7dn_Amaz4P_bB5EBz;2
+R0
+w1658282361
+8F:/A_J_S/L50/18_hdmi_block_move_top/rtl/dvi_encoder.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/rtl/dvi_encoder.v
+!i122 0
+L0 21 134
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vdvi_transmitter_top
+R2
+!i10b 1
+!s100 i]^8=RTGRYEUL_OShAJaO2
+R3
+Ijg[f]XZi1Slld8Ti?47@L2
+R0
+w1658283025
+8F:/A_J_S/L50/18_hdmi_block_move_top/rtl/dvi_transmitter_top.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/rtl/dvi_transmitter_top.v
+!i122 0
+L0 23 111
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vhdmi_block_move_top
+R2
+!i10b 1
+!s100 lRUXiRVj^kYPzGKlS@bBg3
+R3
+I?GQoHmXF<P<nOPR01j?0g2
+R0
+w1658281814
+8F:/A_J_S/L50/18_hdmi_block_move_top/rtl/hdmi_block_move_top.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/rtl/hdmi_block_move_top.v
+!i122 0
+L0 23 80
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vpll_clk
+R2
+!i10b 1
+!s100 7e`F@;l=m_^Nlnf5n>i?i2
+R3
+I<kh2TzJC?Rin[Lo66YZDU2
+R0
+w1750139933
+8F:/A_J_S/L50/18_hdmi_block_move_top/prj/ipcore/pll_clk/pll_clk.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/prj/ipcore/pll_clk/pll_clk.v
+!i122 0
+L0 18 263
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vserializer_10_to_1
+R2
+!i10b 1
+!s100 GKH9ELZch2?hSSfdU1=Jg3
+R3
+IAQ:C0<UiIVk]KBPn^`=7H3
+R0
+w1658283014
+8F:/A_J_S/L50/18_hdmi_block_move_top/rtl/serializer_10_to_1.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/rtl/serializer_10_to_1.v
+!i122 0
+L0 25 106
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vtb_top_hdmi_block_move
+R2
+!i10b 1
+!s100 mKmNoo;b@6z^`C3SchzJk3
+R3
+I]DU`2iP6fE5>bYhBlolf73
+R0
+w1750144929
+8F:/A_J_S/L50/18_hdmi_block_move_top/sim/tb/tb_top_hdmi_block_move.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/sim/tb/tb_top_hdmi_block_move.v
+!i122 0
+L0 2 36
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vvideo_display
+R2
+!i10b 1
+!s100 1KYQRiTVdoNG^hKZ1:;fn1
+R3
+IR2_;mQQfLM6Jh=c8Ad5@;3
+R0
+w1750145037
+8F:/A_J_S/L50/18_hdmi_block_move_top/rtl/video_display.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/rtl/video_display.v
+!i122 0
+L0 24 114
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vvideo_driver
+R2
+!i10b 1
+!s100 8H5;>7n[9=V@1Bi<0fXBB2
+R3
+IdFfBz<NIF3C5<jkM6PhPO3
+R0
+w1658280856
+8F:/A_J_S/L50/18_hdmi_block_move_top/rtl/video_driver.v
+FF:/A_J_S/L50/18_hdmi_block_move_top/rtl/video_driver.v
+!i122 0
+L0 23 90
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1

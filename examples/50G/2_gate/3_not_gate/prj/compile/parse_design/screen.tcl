@@ -1,0 +1,1 @@
+.rtl_screen -top_module {not_gate} -include_path {<G:/L50LC/LC/50G/2_gate/3_not_gate/prj>} -design_files {<G:/L50LC/LC/50G/2_gate/3_not_gate/rtl/not_gate.v|work>}

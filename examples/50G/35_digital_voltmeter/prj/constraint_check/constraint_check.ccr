@@ -1,0 +1,48 @@
+##### Written on 2025/05/23 13:45:38 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	top_dvm
+
+Constraint File(s) : 
+	C:/work/work_z/digital_voltmeter/prj/digital_voltmeter.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 3 critical warning(s), 0 warning(s), out of 336 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+define_attribute {p:lcd_rgb[14]} {PAP_IO_LOC} {J1}
+	C: ConstraintEditor-2002: [C:/work/work_z/digital_voltmeter/prj/digital_voltmeter.fdc(line number: 66)] | Port lcd_rgb[14] has been placed at location J1, whose type is share pin.
+
+define_attribute {p:lcd_rgb[12]} {PAP_IO_LOC} {J3}
+	C: ConstraintEditor-2002: [C:/work/work_z/digital_voltmeter/prj/digital_voltmeter.fdc(line number: 80)] | Port lcd_rgb[12] has been placed at location J3, whose type is share pin.
+
+define_attribute {p:lcd_bl} {PAP_IO_LOC} {K4}
+	C: ConstraintEditor-2002: [C:/work/work_z/digital_voltmeter/prj/digital_voltmeter.fdc(line number: 281)] | Port lcd_bl has been placed at location K4, whose type is share pin.
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

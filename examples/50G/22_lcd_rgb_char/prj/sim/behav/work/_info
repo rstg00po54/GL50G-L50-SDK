@@ -1,0 +1,232 @@
+m255
+K4
+z2
+!s11f vlog 2020.4 2020.10, Oct 13 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dF:/A_J_S/L50/lcd_rgb_char/prj/sim/behav
+T_opt
+!s110 1750130263
+V12bF@j1OXTXAf2U16dR5@2
+04 15 4 work tb_lcd_rgb_char fast 0
+04 7 4 usim GTP_GRS fast 0
+=1-581122d054b5-6850de57-187-c78
+o-quiet -auto_acc_if_foreign -work work -L work -L usim -L adc -L ddrc -L ddrphy -L hsst_e2 -L iolhr_dft -L ipal_e1 -L pciegen2 +acc
+Z1 tCvgOpt 0
+n@_opt
+OL;O;2020.4;71
+vclk_div
+Z2 !s110 1750130262
+!i10b 1
+!s100 MFKREN?L_;U37kAdWIOh73
+Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+IAFl_G;dmfdc^OHJLg?U9_0
+R0
+Z4 w1596531798
+8F:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v
+!i122 0
+L0 24 44
+Z5 VDg1SIo80bB@j0V0VzS_@n1
+Z6 OL;L;2020.4;71
+r1
+!s85 0
+31
+Z7 !s108 1750130262.000000
+Z8 !s107 F:\A_J_S\L50\lcd_rgb_char\prj\ipcore\DRM\rtl\DRM_init_param.v|F:/A_J_S/L50/lcd_rgb_char/sim/tb/tb_lcd_rgb_char.v|F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/DRM.v|F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/rtl/ipml_spram_v1_5_DRM.v|F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/rtl/ipml_rom_v1_5_DRM.v|F:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v|F:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v|
+Z9 !s90 -reportprogress|300|-work|work|F:/A_J_S/L50/lcd_rgb_char/rtl/clk_div.v|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v|F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v|F:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v|F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/rtl/ipml_rom_v1_5_DRM.v|F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/rtl/ipml_spram_v1_5_DRM.v|F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/DRM.v|F:/A_J_S/L50/lcd_rgb_char/sim/tb/tb_lcd_rgb_char.v|
+!i113 0
+Z10 o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R1
+vDRM
+R2
+!i10b 1
+!s100 6fYf8jEz4YO72E;T`]hKC1
+R3
+I?DON2n4T<2VeQc>1=FKo>0
+R0
+Z11 w1750055726
+8F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/DRM.v
+FF:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/DRM.v
+!i122 0
+L0 16 98
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R1
+n@d@r@m
+vipml_rom_v1_5_DRM
+R2
+!i10b 1
+!s100 nd`[:^C_fjD4MdAYlJSBi3
+R3
+IR]k^V>004fzb2<_6E]He53
+R0
+R11
+8F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/rtl/ipml_rom_v1_5_DRM.v
+FF:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/rtl/ipml_rom_v1_5_DRM.v
+!i122 0
+L0 18 68
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R1
+nipml_rom_v1_5_@d@r@m
+vipml_spram_v1_5_DRM
+R2
+!i10b 1
+!s100 4EI;3]f:e8AV^_24Tbh:T1
+R3
+ITzGSS[E3>5a>4MHTckKCZ0
+R0
+w1750055730
+8F:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/rtl/ipml_spram_v1_5_DRM.v
+FF:/A_J_S/L50/lcd_rgb_char/prj/ipcore/DRM/rtl/ipml_spram_v1_5_DRM.v
+FF:\A_J_S\L50\lcd_rgb_char\prj\ipcore\DRM\rtl\DRM_init_param.v
+!i122 0
+L0 17 2297
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R1
+nipml_spram_v1_5_@d@r@m
+vlcd_display
+R2
+!i10b 1
+!s100 U@SSCo@OHEfDj3g`4Ln:K1
+R3
+In26hKmU:=SQGl3A=nlR>U2
+R0
+w1659509358
+8F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/lcd_display.v
+!i122 0
+L0 23 116
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R1
+vlcd_driver
+R2
+!i10b 1
+!s100 5FaTV0cc7>KGFfV9=;IIN2
+R3
+I_doo=n<nH=Doh4hW`DW]43
+R0
+R4
+8F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/lcd_driver.v
+!i122 0
+L0 24 222
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R1
+vlcd_rgb_char
+R2
+!i10b 1
+!s100 3_n97mj]on8[_J7OciT>O2
+R3
+IEYVS2NN16m_kdLN:>W9`m0
+R0
+w1596531800
+8F:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/lcd_rgb_char.v
+!i122 0
+L0 24 79
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R1
+vrd_id
+R2
+!i10b 1
+!s100 FZhR;`c3iGeXz]<oZPGiP0
+R3
+IWf5<>ZN4>P3i7[lO<h_<g3
+R0
+w1667637749
+8F:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v
+FF:/A_J_S/L50/lcd_rgb_char/rtl/rd_id.v
+!i122 0
+L0 23 36
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R1
+vtb_lcd_rgb_char
+R2
+!i10b 1
+!s100 :3QZg>8dG;TWFC_HAoL8D1
+R3
+I:S:EMO@Ec^0>`DkH`cd^21
+R0
+w1750129707
+8F:/A_J_S/L50/lcd_rgb_char/sim/tb/tb_lcd_rgb_char.v
+FF:/A_J_S/L50/lcd_rgb_char/sim/tb/tb_lcd_rgb_char.v
+!i122 0
+L0 3 43
+R5
+R6
+r1
+!s85 0
+31
+R7
+R8
+R9
+!i113 0
+R10
+R1

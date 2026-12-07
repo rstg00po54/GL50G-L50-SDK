@@ -1,0 +1,33 @@
+version,2022.2-SP4.2<build 132111>
+project name,ip_fifo.pds
+
+Single Seed:
+Seed,State,Convergence,Setup(Slow),Setup(Fast),Hold(Slow),Hold(Fast),Recovery(Slow),Recovery(Fast),Removal(Slow),Removal(Fast),PBM-GP,PBM-PreGP,PBM-PostGP,LP,Total Placement Cpu Time,Detailed routing,Total Routing Cpu Time,Wire Length After Post-GP,Wire Length After LP,Wire Length After DP,Routing Arc Length,Worst Slack After GP Timing,Worst Slack After LP Timing,Worst Slack Before RP,Worst Slack Before DP,Worst Slack After DP,Worst Slack After Placement,Worst Slack After TA By Preroute,TNS After DP,TNS Before Route,Setup(Slow) Total Failing TNS,Setup(Slow) Total Failing Endpoints,Hold(Slow) Total Failing THS,Hold(Slow) Total Failing Endpoints,Power
+single,OK,OK,5.488,6.826,0.245,0.141,7.018,7.823,0.636,0.473,NA,NA,NA,0.08,4.62,2.78,7.41,NA,NA,NA,9996,NA,NA,5521,NA,NA,5521,NA,NA,0,0.000,0,0.000,0,NA
+Pass Rate/Convergence Rate,100.00%,100.00%
+
+Synthesize:
+control_set,6
+Synthesize Performance Summary:
+slack category,Synthesize Setup WNS,Synthesize Setup TNS,Synthesize Recovery WNS,Synthesize Recovery TNS
+slack value,4.977,0.000,NA,NA
+Synthesize Process Cpu Time,0h:0m:2s
+
+Device Map:
+Device Map Resource Usage Summary:
+Logic Utilization,LUT,FF,DRM,APM,Distributed RAM,HSSTHP,USCM,HCKB,RCKB
+Used,859,959,2,0,0,NA,3,NA,0
+Available,42800,64200,134,84,17000,NA,30,NA,24
+Utilization(%),3%,2%,2%,0%,0%,NA,10%,NA,0%
+Device Map Process Cpu Time,0h:0m:3s
+
+Project Configurations:
+top module,ip_fifo
+compile,
+synthesize," -ads "
+device map,
+place & route,
+
+Test Parameters Configurations:
+testparam,
+

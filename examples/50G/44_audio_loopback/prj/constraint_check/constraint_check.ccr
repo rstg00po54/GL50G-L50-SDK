@@ -1,0 +1,51 @@
+##### Written on 2025/06/09 13:32:24 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	audio_loopback
+
+Constraint File(s) : 
+	G:/PGL/L50/Code/L50/51_audio_loopback/prj/source/pin.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 4 critical warning(s), 0 warning(s), out of 58 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+define_attribute {p:aud_sda} {PAP_IO_LOC} {T5}
+	C: ConstraintEditor-2002: [G:/PGL/L50/Code/L50/51_audio_loopback/prj/source/pin.fdc(line number: 15)] | Port aud_sda has been placed at location T5, whose type is share pin.
+
+define_attribute {p:aud_dacdat} {PAP_IO_LOC} {B16}
+	C: ConstraintEditor-2002: [G:/PGL/L50/Code/L50/51_audio_loopback/prj/source/pin.fdc(line number: 29)] | Port aud_dacdat has been placed at location B16, whose type is share pin.
+
+define_attribute {p:aud_mclk} {PAP_IO_LOC} {A16}
+	C: ConstraintEditor-2002: [G:/PGL/L50/Code/L50/51_audio_loopback/prj/source/pin.fdc(line number: 43)] | Port aud_mclk has been placed at location A16, whose type is share pin.
+
+define_attribute {p:aud_scl} {PAP_IO_LOC} {R5}
+	C: ConstraintEditor-2002: [G:/PGL/L50/Code/L50/51_audio_loopback/prj/source/pin.fdc(line number: 50)] | Port aud_scl has been placed at location R5, whose type is share pin.
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+

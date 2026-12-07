@@ -1,0 +1,158 @@
+m255
+K4
+z2
+!s11f vlog 2020.4 2020.10, Oct 13 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+dC:/modeltech64_2020.4/examples
+T_opt
+!s110 1750124448
+VGMKOW7X=hK4=9=E5>aJ2N0
+04 19 4 work tb_lcd_rgb_colorbar fast 0
+=1-581122d054b5-6850c7a0-d0-4e7c
+o-quiet -auto_acc_if_foreign -work work +acc
+Z0 tCvgOpt 0
+n@_opt
+OL;O;2020.4;71
+vclk_div
+Z1 !s110 1750124426
+!i10b 1
+!s100 c4iQJQDFgMBP0_2E=2zQ40
+Z2 !s11b Dg1SIo80bB@j0V0VzS_@n1
+Ig9S=TM?G39gnT3^5G;zCI0
+Z3 dF:/A_J_S/L50/lcd_rgb_colorbar/sim
+w1737447599
+8F:/A_J_S/L50/lcd_rgb_colorbar/rtl/clk_div.v
+FF:/A_J_S/L50/lcd_rgb_colorbar/rtl/clk_div.v
+!i122 5
+L0 23 51
+Z4 VDg1SIo80bB@j0V0VzS_@n1
+Z5 OL;L;2020.4;71
+r1
+!s85 0
+31
+Z6 !s108 1750124426.000000
+!s107 F:/A_J_S/L50/lcd_rgb_colorbar/rtl/clk_div.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_colorbar/rtl/clk_div.v|
+!i113 0
+Z7 o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R0
+vlcd_display
+R1
+!i10b 1
+!s100 YoBcH?nEm3L;kLEOg8h1R3
+R2
+ITe<^UABWBVgcAhYzahYBl2
+R3
+w1686043024
+8F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_display.v
+FF:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_display.v
+!i122 8
+L0 23 40
+R4
+R5
+r1
+!s85 0
+31
+R6
+!s107 F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_display.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_display.v|
+!i113 0
+R7
+R0
+vlcd_driver
+R1
+!i10b 1
+!s100 XW8Sf4G9^lhVGFIeUjia`0
+R2
+IJo1i6JnJIG@fSoo?IB]kY3
+R3
+w1687247225
+8F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_driver.v
+FF:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_driver.v
+!i122 6
+L0 23 243
+R4
+R5
+r1
+!s85 0
+31
+R6
+!s107 F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_driver.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_driver.v|
+!i113 0
+R7
+R0
+vlcd_rgb_colorbar
+!s110 1750124427
+!i10b 1
+!s100 M_kG:RmEL3Ee9=dViI_^h3
+R2
+Ib>`C0lD6>gXNIO0@EP6F`0
+R3
+w1686032699
+8F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_rgb_colorbar.v
+FF:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_rgb_colorbar.v
+!i122 9
+L0 23 83
+R4
+R5
+r1
+!s85 0
+31
+!s108 1750124427.000000
+!s107 F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_rgb_colorbar.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_colorbar/rtl/lcd_rgb_colorbar.v|
+!i113 0
+R7
+R0
+vrd_id
+R1
+!i10b 1
+!s100 FZhR;`c3iGeXz]<oZPGiP0
+R2
+I5lC6h^O>9<QWh@e=fdaTe3
+R3
+w1737447592
+8F:/A_J_S/L50/lcd_rgb_colorbar/rtl/rd_id.v
+FF:/A_J_S/L50/lcd_rgb_colorbar/rtl/rd_id.v
+!i122 7
+L0 23 36
+R4
+R5
+r1
+!s85 0
+31
+R6
+!s107 F:/A_J_S/L50/lcd_rgb_colorbar/rtl/rd_id.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_colorbar/rtl/rd_id.v|
+!i113 0
+R7
+R0
+vtb_lcd_rgb_colorbar
+R1
+!i10b 1
+!s100 9Ghgn>0?XTNciD75dc9TE3
+R2
+IXjDJU:E7knE7lo7iJ_USi3
+R3
+w1681725101
+8F:/A_J_S/L50/lcd_rgb_colorbar/sim/tb/tb_lcd_rgb_colorbar.v
+FF:/A_J_S/L50/lcd_rgb_colorbar/sim/tb/tb_lcd_rgb_colorbar.v
+!i122 4
+L0 3 37
+R4
+R5
+r1
+!s85 0
+31
+R6
+!s107 F:/A_J_S/L50/lcd_rgb_colorbar/sim/tb/tb_lcd_rgb_colorbar.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|F:/A_J_S/L50/lcd_rgb_colorbar/sim/tb/tb_lcd_rgb_colorbar.v|
+!i113 0
+R7
+R0

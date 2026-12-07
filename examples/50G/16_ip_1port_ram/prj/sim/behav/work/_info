@@ -1,0 +1,136 @@
+m255
+K4
+z2
+!s11f vlog 2020.4 2020.10, Oct 13 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dE:/work_z/ip_1port_ram/prj/sim/behav
+T_opt
+!s110 1747287181
+VMWl`gzXZ4g6g=RocfINNO0
+04 15 4 work tb_ip_1port_ram fast 0
+04 7 4 usim GTP_GRS fast 0
+=1-047c1686bc0a-68257c8c-2a8-3efc
+o-quiet -auto_acc_if_foreign -work work -L work -L usim -L adc -L ddrc -L ddrphy -L hsst_e2 -L iolhr_dft -L ipal_e1 -L pciegen2 +acc
+Z1 tCvgOpt 0
+n@_opt
+OL;O;2020.4;71
+vip_1port_ram
+Z2 !s110 1747287180
+!i10b 1
+!s100 bn7mz?X>kZ;Mz]VUBZg^U0
+Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+IhSRlKED:[W3a]X2^`33j<1
+R0
+w1737447208
+8E:/work_z/ip_1port_ram/rtl/ip_1port_ram.v
+FE:/work_z/ip_1port_ram/rtl/ip_1port_ram.v
+!i122 0
+L0 19 38
+Z4 VDg1SIo80bB@j0V0VzS_@n1
+Z5 OL;L;2020.4;71
+r1
+!s85 0
+31
+Z6 !s108 1747287180.000000
+Z7 !s107 E:/work_z/ip_1port_ram/sim/tb/tb_ip_1port_ram.v|E:/work_z/ip_1port_ram/prj/ipcore/ram_1port/ram_1port.v|E:/work_z/ip_1port_ram/prj/ipcore/ram_1port/rtl/ipml_spram_v1_5_ram_1port.v|E:/work_z/ip_1port_ram/rtl/ram_rw.v|E:/work_z/ip_1port_ram/rtl/ip_1port_ram.v|
+Z8 !s90 -reportprogress|300|-work|work|E:/work_z/ip_1port_ram/rtl/ip_1port_ram.v|E:/work_z/ip_1port_ram/rtl/ram_rw.v|E:/work_z/ip_1port_ram/prj/ipcore/ram_1port/rtl/ipml_spram_v1_5_ram_1port.v|E:/work_z/ip_1port_ram/prj/ipcore/ram_1port/ram_1port.v|E:/work_z/ip_1port_ram/sim/tb/tb_ip_1port_ram.v|
+!i113 0
+Z9 o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R1
+vipml_spram_v1_5_ram_1port
+R2
+!i10b 1
+!s100 lom42SPMkM@J0_mRn;ZCL2
+R3
+IKlPQ43f@9Xh7U42k:MdB02
+R0
+Z10 w1747202777
+8E:/work_z/ip_1port_ram/prj/ipcore/ram_1port/rtl/ipml_spram_v1_5_ram_1port.v
+FE:/work_z/ip_1port_ram/prj/ipcore/ram_1port/rtl/ipml_spram_v1_5_ram_1port.v
+!i122 0
+L0 17 606
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vram_1port
+R2
+!i10b 1
+!s100 @jPL]dC;2:nW8eSJzklAl2
+R3
+IN[a6Ld2@l7UlTnXZJoE<A2
+R0
+R10
+8E:/work_z/ip_1port_ram/prj/ipcore/ram_1port/ram_1port.v
+FE:/work_z/ip_1port_ram/prj/ipcore/ram_1port/ram_1port.v
+!i122 0
+L0 16 123
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vram_rw
+R2
+!i10b 1
+!s100 fPa02`9P^kST:B?Ya1o@z1
+R3
+IAM6KdLVIh2S:KJj[21]jU0
+R0
+w1695368646
+8E:/work_z/ip_1port_ram/rtl/ram_rw.v
+FE:/work_z/ip_1port_ram/rtl/ram_rw.v
+!i122 0
+L0 19 59
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vtb_ip_1port_ram
+R2
+!i10b 1
+!s100 <<BLoGgA6n:7Q1o2ieW[k1
+R3
+I]fBSW:HlEdkQOHVb>Z_`71
+R0
+w1747203853
+8E:/work_z/ip_1port_ram/sim/tb/tb_ip_1port_ram.v
+FE:/work_z/ip_1port_ram/sim/tb/tb_ip_1port_ram.v
+!i122 0
+L0 3 47
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1

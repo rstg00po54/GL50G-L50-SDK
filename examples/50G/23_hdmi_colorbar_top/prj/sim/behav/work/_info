@@ -1,0 +1,228 @@
+m255
+K4
+z2
+!s11f vlog 2020.4 2020.10, Oct 13 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dF:/A_J_S/L50/17_hdmi_colorbar_top/prj/sim/behav
+T_opt
+!s110 1750139743
+VCenE[zFdIY_MhFh9?mH5^3
+04 20 4 work tb_hdmi_colorbar_top fast 0
+04 7 4 usim GTP_GRS fast 0
+=1-581122d054b5-6851035e-2c2-4b68
+o-quiet -auto_acc_if_foreign -work work -L work -L usim -L adc -L ddrc -L ddrphy -L hsst_e2 -L iolhr_dft -L ipal_e1 -L pciegen2 +acc
+Z1 tCvgOpt 0
+n@_opt
+OL;O;2020.4;71
+vasyn_rst_syn
+Z2 !s110 1750139741
+!i10b 1
+!s100 EOOCgTnZalXCJkaCUU5382
+Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+IQH0:?nWz1eDCMC5JZL`HH1
+R0
+w1657857369
+8F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/asyn_rst_syn.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/rtl/asyn_rst_syn.v
+!i122 0
+L0 23 29
+Z4 VDg1SIo80bB@j0V0VzS_@n1
+Z5 OL;L;2020.4;71
+r1
+!s85 0
+31
+Z6 !s108 1750139741.000000
+Z7 !s107 F:/A_J_S/L50/17_hdmi_colorbar_top/sim/tb/hdmi_colorbar_top.v|F:/A_J_S/L50/17_hdmi_colorbar_top/prj/ipcore/pll_clk/pll_clk.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/video_driver.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/video_display.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/serializer_10_to_1.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/hdmi_colorbar_top.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/dvi_transmitter_top.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/dvi_encoder.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/asyn_rst_syn.v|
+Z8 !s90 -reportprogress|300|-work|work|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/asyn_rst_syn.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/dvi_encoder.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/dvi_transmitter_top.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/hdmi_colorbar_top.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/serializer_10_to_1.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/video_display.v|F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/video_driver.v|F:/A_J_S/L50/17_hdmi_colorbar_top/prj/ipcore/pll_clk/pll_clk.v|F:/A_J_S/L50/17_hdmi_colorbar_top/sim/tb/hdmi_colorbar_top.v|
+!i113 0
+Z9 o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R1
+vdvi_encoder
+R2
+!i10b 1
+!s100 CXOen;k;7So;ine24YMkZ2
+R3
+I1WU6]bAaI:A_PTAWag5b`3
+R0
+w1657857749
+8F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/dvi_encoder.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/rtl/dvi_encoder.v
+!i122 0
+L0 21 134
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vdvi_transmitter_top
+R2
+!i10b 1
+!s100 i]^8=RTGRYEUL_OShAJaO2
+R3
+I?L5j4I?[BR?K^SVE_=KMl0
+R0
+w1657875887
+8F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/dvi_transmitter_top.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/rtl/dvi_transmitter_top.v
+!i122 0
+L0 23 111
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vhdmi_colorbar_top
+R2
+!i10b 1
+!s100 C?@`c^KO8a8NIWe?JoQ872
+R3
+IUFPl?8Nh`>Q0a2Ge3ed]J0
+R0
+w1657856864
+8F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/hdmi_colorbar_top.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/rtl/hdmi_colorbar_top.v
+!i122 0
+L0 23 80
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vpll_clk
+Z10 !s110 1750139742
+!i10b 1
+!s100 7e`F@;l=m_^Nlnf5n>i?i2
+R3
+IG][BVN6@K55I9KkcBhJOF0
+R0
+w1750137285
+8F:/A_J_S/L50/17_hdmi_colorbar_top/prj/ipcore/pll_clk/pll_clk.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/prj/ipcore/pll_clk/pll_clk.v
+!i122 0
+L0 18 263
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vserializer_10_to_1
+R10
+!i10b 1
+!s100 GKH9ELZch2?hSSfdU1=Jg3
+R3
+I?Fn1BfDiWb;iA7gCD[1cb3
+R0
+w1657942581
+8F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/serializer_10_to_1.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/rtl/serializer_10_to_1.v
+!i122 0
+L0 25 106
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vtb_hdmi_colorbar_top
+R10
+!i10b 1
+!s100 9Rl3z1F=EZYTjQl?6Pgdb3
+R3
+IQ4>?l`SSnS]RP3][6A;`H2
+R0
+w1750137635
+8F:/A_J_S/L50/17_hdmi_colorbar_top/sim/tb/hdmi_colorbar_top.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/sim/tb/hdmi_colorbar_top.v
+!i122 0
+L0 3 35
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vvideo_display
+R10
+!i10b 1
+!s100 2_cJ8b:X84TR6@zzT5Lci2
+R3
+IMCDYHO6Cma]JWaRcCmkUS0
+R0
+w1657856436
+8F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/video_display.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/rtl/video_display.v
+!i122 0
+L0 23 42
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1
+vvideo_driver
+R10
+!i10b 1
+!s100 8H5;>7n[9=V@1Bi<0fXBB2
+R3
+InP:7gE7Gl@jZ^Oj65J@;R0
+R0
+w1657856293
+8F:/A_J_S/L50/17_hdmi_colorbar_top/rtl/video_driver.v
+FF:/A_J_S/L50/17_hdmi_colorbar_top/rtl/video_driver.v
+!i122 0
+L0 23 90
+R4
+R5
+r1
+!s85 0
+31
+R6
+R7
+R8
+!i113 0
+R9
+R1

@@ -1,0 +1,33 @@
+version,2022.2-SP4.2<build 132111>
+project name,top_dual_ov5640_hdmi.pds
+
+Single Seed:
+Seed,State,Convergence,Setup(Slow),Setup(Fast),Hold(Slow),Hold(Fast),Recovery(Slow),Recovery(Fast),Removal(Slow),Removal(Fast),PBM-GP,PBM-PreGP,PBM-PostGP,LP,Total Placement Cpu Time,Detailed routing,Total Routing Cpu Time,Wire Length After Post-GP,Wire Length After LP,Wire Length After DP,Routing Arc Length,Worst Slack After GP Timing,Worst Slack After LP Timing,Worst Slack Before RP,Worst Slack Before DP,Worst Slack After DP,Worst Slack After Placement,Worst Slack After TA By Preroute,TNS After DP,TNS Before Route,Setup(Slow) Total Failing TNS,Setup(Slow) Total Failing Endpoints,Hold(Slow) Total Failing THS,Hold(Slow) Total Failing Endpoints,Power
+single,OK,Fail,-3.508,-1.003,-5.569,-3.495,-6.001,-2.788,-5.251,-3.243,NA,NA,NA,0.41,12.83,8.16,19.39,NA,NA,NA,91040,NA,NA,521,NA,NA,-1551,NA,NA,-36465,-70.636,22,-258.360,97,NA
+Pass Rate/Convergence Rate,100.00%,0.00%
+
+Synthesize:
+control_set,172
+Synthesize Performance Summary:
+slack category,Synthesize Setup WNS,Synthesize Setup TNS,Synthesize Recovery WNS,Synthesize Recovery TNS
+slack value,-1.675,-36.850,-3.637,-596.798
+Synthesize Process Cpu Time,0h:0m:28s
+
+Device Map:
+Device Map Resource Usage Summary:
+Logic Utilization,LUT,FF,DRM,APM,Distributed RAM,HSSTHP,USCM,HCKB,RCKB
+Used,6161,4313,32,0,70,NA,7,NA,0
+Available,42800,64200,134,84,17000,NA,30,NA,24
+Utilization(%),15%,7%,24%,0%,1%,NA,24%,NA,0%
+Device Map Process Cpu Time,0h:0m:5s
+
+Project Configurations:
+top module,top_dual_ov5640_hdmi
+compile,
+synthesize," -ads "
+device map,
+place & route,
+
+Test Parameters Configurations:
+testparam,
+

@@ -1,0 +1,54 @@
+##### Written on 2025/07/08 13:13:37 ###############################
+
+
+##### INFO ##################################################
+
+Current device : 
+	PGL50G-6MBG324
+
+Top Module : 
+	eth_arp_test
+
+Constraint File(s) : 
+	G:/L50LC/LC/50G/52_eth_arp_test/prj/eth_arp_test.fdc
+
+##### SUMMARY ######################################################
+
+Found 0 error(s), 5 critical warning(s), 0 warning(s), out of 89 constraint(s)
+
+
+Inapplicable constraints(except overwritten constraints):
+********************************************
+
+define_attribute {p:eth_rxd[1]} {PAP_IO_LOC} {T8}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/52_eth_arp_test/prj/eth_arp_test.fdc(line number: 44)] | Port eth_rxd[1] has been placed at location T8, whose type is share pin.
+
+define_attribute {p:eth_rxd[0]} {PAP_IO_LOC} {R8}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/52_eth_arp_test/prj/eth_arp_test.fdc(line number: 49)] | Port eth_rxd[0] has been placed at location R8, whose type is share pin.
+
+define_attribute {p:eth_tx_ctl} {PAP_IO_LOC} {P12}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/52_eth_arp_test/prj/eth_arp_test.fdc(line number: 54)] | Port eth_tx_ctl has been placed at location P12, whose type is share pin.
+
+define_attribute {p:eth_rx_ctl} {PAP_IO_LOC} {V10}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/52_eth_arp_test/prj/eth_arp_test.fdc(line number: 68)] | Port eth_rx_ctl has been placed at location V10, whose type is share pin.
+
+define_attribute {p:eth_rxc} {PAP_IO_LOC} {U10}
+	C: ConstraintEditor-2002: [G:/L50LC/LC/50G/52_eth_arp_test/prj/eth_arp_test.fdc(line number: 73)] | Port eth_rxc has been placed at location U10, whose type is share pin.
+
+
+Constraints with issues:
+********************************************
+
+
+Issues without commands:
+********************************************
+
+
+Unconstrained ports:
+********************************************
+
+
+Constraints with matching wildcard expressions:
+********************************************
+
+
