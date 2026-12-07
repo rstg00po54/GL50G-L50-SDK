@@ -12,7 +12,7 @@
 | SPI Flash JEDEC ID | 已验证：C8 60 18 |
 | PDS 自定义 Flash 数据库 | 已验证，SFC/SVF 生成成功 |
 | 增加初始化后的 Flash ID SVF | 已验证，无 TDO 校验报错 |
-| Flash 完整擦除、编程、校验 | 已启动测试，最终结果尚未记录 |
+| Flash 完整擦除、编程、校验 | 首次完整 SVF 正常退出，EXIT_CODE=0；739.3391925 秒 |
 | 断电重新上电自动加载 | 待验证 |
 
 ## 2. 硬件与软件环境
@@ -200,7 +200,7 @@ $s=Get-Content C:\fpga\led_gd_flash_fix.svf -Raw; $i=$s.IndexOf('// Erase Flash 
 
 实际日志执行了 `28A`、`14F`、`150` 并正常 shutdown，无 TDO check error；确认修复序列能通过 Flash ID 校验。没有验证完整擦写操作。
 
-## 8. 首次永久固化测试（结果待补充）
+## 8. 首次永久固化测试（SVF 已完成，上电验证待补充）
 
 > 警告：下一节会擦除并覆盖原 Flash 启动程序。当前未建立可靠的完整 Flash 备份流程。如需保留出厂程序或其他数据，先停止在第 7 节，不要执行全量 SVF。只在匹配的实验板、确认允许覆盖的情况下进行。
 
@@ -224,7 +224,24 @@ Select-String C:\fpga\led_gd_flash_fix.svf -Pattern '^//.*Erase' | Select-Object
 Measure-Command { .\bin\openocd.exe -f pango-ftdi.cfg -c "adapter speed 1000; reset_config none; jtag newtap pgl50g tap -irlen 10 -expected-id 0x105a1899; init; svf C:/fpga/led_flash_final.svf -quiet; shutdown" | Out-Host; Write-Host "EXIT_CODE=$LASTEXITCODE" } | Select-Object TotalSeconds
 ```
 
-`-quiet` 不逐条显示 SVF，不能用输出停顿判断具体进度。首次试验截图显示文件已进入 OpenOCD SVF 处理阶段，但尚未提供最终退出日志。预计需数分钟，非实测完成耗时。
+`-quiet` 不逐条显示 SVF，不能用输出停顿判断具体进度。
+
+### 8.1 首次完整下载实测结果
+
+```text
+svf processing file: "C:/fpga/led_flash_final.svf"
+adapter speed: 1000 kHz
+shutdown command invoked
+EXIT_CODE=0
+
+TotalSeconds
+------------
+ 739.3391925
+```
+
+完整 SVF 执行正常退出，日志无 TDO 或其他校验错误。实际耗时 739.3391925 秒（约 12 分 19 秒），比此前估计的 6–8 分钟更长。仅扇区擦除的固定等待为 308.4 秒，约占总耗时 41.7%；剩余耗时包含其他等待、JTAG 传输、状态切换、USB 通信与工具开销，尚未单独测量。该结果证明本次 SVF 烧录流程完成，但不等同于已验证断电启动或独立读回比对。
+
+### 8.2 断电启动验收（待验证）
 
 验收条件：
 
@@ -242,7 +259,7 @@ Measure-Command { .\bin\openocd.exe -f pango-ftdi.cfg -c "adapter speed 1000; re
 
 ## 10. 待补充实验结果
 
-- [ ] 首次 Flash 固化最终退出日志、总耗时。
+- [x] 首次 Flash 固化最终退出日志、总耗时：EXIT_CODE=0，739.3391925 秒。
 - [ ] 断电启动验证。
 - [ ] 确认 Flash 精确型号丝印、数据手册时序、SFC `extra_byte` 需求。
 - [ ] 可靠备份/恢复及独立读回比对。
