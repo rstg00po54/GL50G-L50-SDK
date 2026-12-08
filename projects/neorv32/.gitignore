@@ -1,0 +1,13 @@
+/build/
+/pds/compile/
+/pds/synthesize/
+/pds/device_map/
+/pds/place_route/
+/pds/report_timing/
+/pds/generate_bitstream/
+/pds/prj_tasks/
+/firmware/build/
+/firmware/*.elf
+/firmware/*.asm
+/firmware/*.bin
+/upstream/sw/image_gen/image_gen
