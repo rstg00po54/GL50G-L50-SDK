@@ -8,7 +8,7 @@ int main(void) {
     for (;;) {
         state ^= 1;
         neorv32_gpio_port_set(state);
-        neorv32_cpu_delay_ms(500);
+        neorv32_aux_delay_ms(50000000, 500);
     }
     return 0;
 }
