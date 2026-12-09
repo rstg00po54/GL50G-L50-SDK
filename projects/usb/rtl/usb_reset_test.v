@@ -54,6 +54,8 @@ module usb_reset_test(
     wire [31:0] config_count;
     wire setup_log_valid;
     wire [31:0] ms_ack_count;
+    wire [511:0] rx_payload;
+    wire [31:0] bulk_out_count, bulk_in_count, bulk_dup_count;
     wire bus_reset = attached && armed && sync2==2'b00 && se0_count==16'd49999;
     reg tx_oe_d1, tx_oe_d2;
     always @(posedge sys_clk or negedge sys_rst_n) begin
@@ -72,13 +74,14 @@ module usb_reset_test(
         .desc_count(desc_count), .host_ack_count(host_ack_count),
         .status_count(status_count), .device_addr(device_addr),
         .address_count(address_count), .configured(configured),
-        .config_count(config_count), .setup_log_valid(setup_log_valid), .ms_ack_count(ms_ack_count)
+        .config_count(config_count), .setup_log_valid(setup_log_valid), .ms_ack_count(ms_ack_count), .rx_payload(rx_payload),
+        .bulk_out_count(bulk_out_count), .bulk_in_count(bulk_in_count), .bulk_dup_count(bulk_dup_count)
     );
     usb_fs_rx rx (
         .clk(sys_clk), .rst_n(sys_rst_n && attached), .line(sync2),
         .packet_valid(packet_valid), .packet_len(packet_len),
         .packet_data(packet_data), .sync_hits(sync_hits),
-        .bad_packets(bad_packets), .data_crc_ok(data_crc_ok), .mute(rx_mute)
+        .bad_packets(bad_packets), .data_crc_ok(data_crc_ok), .mute(rx_mute), .rx_payload(rx_payload)
     );
 
     // Log only accepted eight-byte EP0 SETUP payloads. No token/ACK spam.
@@ -140,22 +143,23 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 434 clocks per bit.
     // All fields are hexadecimal. A SETUP line has 31 characters.
-    localparam STATUS_N = 233;
+    localparam STATUS_N = 272;
     localparam RX_N = 31;
-    localparam BOOT_N = 42;
+    localparam BOOT_N = 40;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
     // SOF traffic changes EDGE/SYNC continuously even when idle.
     // Do not trigger logs on raw bus levels or physical activity counters.
     // BAD is also sampled for diagnostics only (including malformed SOF).
     // Keep protocol milestones, CRC errors and log FIFO overflow as triggers.
-    wire [328:0] status_now = {attached,resets,dropped,ack_count,crc_errors,
+    wire [424:0] status_now = {attached,resets,dropped,ack_count,crc_errors,
                               desc_count,host_ack_count,status_count,device_addr,
-                              address_count,configured,config_count,ms_ack_count};
-    reg [328:0] status_last;
+                              address_count,configured,config_count,ms_ack_count,
+                              bulk_out_count,bulk_in_count,bulk_dup_count};
+    reg [424:0] status_last;
     reg status_reported;
     reg [N*8-1:0] message;
-    reg [7:0] remaining;
+    reg [8:0] remaining;
     reg [9:0] tx_shift;
     reg [3:0] bits_left;
     reg [8:0] baud_count;
@@ -172,7 +176,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.7.2 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.8 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
@@ -181,7 +185,7 @@ module usb_reset_test(
                     if (!status_reported || status_now != status_last) begin
                     status_last <= status_now;
                     status_reported <= 1;
-                    message <= {"V072 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V08 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
@@ -198,7 +202,10 @@ module usb_reset_test(
                                 " SETADDR=", hex32(address_count),
                                 " CFG=", hex8({7'b0,configured}),
                                 " SETCFG=", hex32(config_count),
-                                " MSOK=", hex32(ms_ack_count), 8'h0d,8'h0a};
+                                " MSOK=", hex32(ms_ack_count),
+                                " BOUT=", hex32(bulk_out_count),
+                                " BIN=", hex32(bulk_in_count),
+                                " DUP=", hex32(bulk_dup_count), 8'h0d,8'h0a};
                     remaining <= STATUS_N;
                     sending <= 1;
                     end
@@ -236,7 +243,8 @@ module usb_fs_rx(
     output reg [127:0] packet_data,
     output reg [31:0] sync_hits, output reg [31:0] bad_packets,
     output reg data_crc_ok,
-    input mute
+    input mute,
+    output reg [511:0] rx_payload
 );
     localparam J=2'b10, K=2'b01, SE0=2'b00;
     localparam IDLE=2'd0, SYNC=2'd1, DATA=2'd2, WAIT_J=2'd3;
@@ -251,6 +259,7 @@ module usb_fs_rx(
     reg [1:0] se0_bits;
     reg [7:0] count;
     reg [127:0] capture;
+    reg [511:0] payload_capture;
     reg pid_ok, is_sof;
     reg [15:0] crc16;
     function [15:0] crc16_byte;
@@ -272,9 +281,9 @@ module usb_fs_rx(
         if (!rst_n) begin
             state <= WAIT_J; prev_line <= SE0; last_symbol <= J;
             phase <= 0; bit_index <= 0; ones <= 0; shift <= 0;
-            se0_bits <= 0; count <= 0; capture <= 0;
+            se0_bits <= 0; count <= 0; capture <= 0; payload_capture <= 0;
             pid_ok <= 0; is_sof <= 0;
-            packet_valid <= 0; packet_len <= 0; packet_data <= 0;
+            packet_valid <= 0; packet_len <= 0; packet_data <= 0; rx_payload <= 0;
             sync_hits <= 0; bad_packets <= 0;
             crc16 <= 16'hffff; data_crc_ok <= 0;
         end else begin
@@ -315,6 +324,7 @@ module usb_fs_rx(
                                         packet_valid <= 1;
                                         packet_len <= count;
                                         packet_data <= capture;
+                                        rx_payload <= payload_capture;
                                         data_crc_ok <= crc16 == 16'hb001;
                                     end
                                 end else bad_packets <= bad_packets + 1'b1;
@@ -354,6 +364,10 @@ module usb_fs_rx(
                                             crc16 <= crc16_byte(crc16,byte_value);
                                         if (count < 16)
                                             capture[127-count*8 -: 8] <= byte_value;
+                                        // Skip PID; capture up to 64 bytes LSB first.
+                                        // Trailing CRC bytes for short packets are outside payload_len.
+                                        if (count >= 1 && count <= 64)
+                                            payload_capture[(count-1)*8 +: 8] <= byte_value;
                                         if (count != 255) count <= count + 1'b1;
                                     end
                                 end

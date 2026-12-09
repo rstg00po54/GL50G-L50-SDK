@@ -187,3 +187,23 @@ MSOK counts complete MS OS descriptor data stages acknowledged by host.
 bcdDevice=1.02; VID/PID unchanged. No new PHY or Bulk backend. New
 RTL not yet compiled or simulated. Check Windows compatible IDs for
 USB\\MS_COMP_WINUSB and driver service WinUSB if CFG remains zero.
+
+### V0.8 single-packet Bulk loopback
+
+V0.7.2 passed hardware enumeration and Windows automatic WinUSB binding
+(DN_STARTED, CFG=01, custom interface GUID registered). V0.8 keeps the
+same descriptors and 50 MHz PHY timing. EP1 OUT accepts up to 64 bytes
+into a one-packet mailbox, duplicate OUT is ACKed without copying, and a
+full mailbox NAKs new OUT. EP1 IN sends the mailbox unchanged, advancing
+its DATA toggle and freeing the mailbox only after host ACK. Empty IN
+NAKs. SET_CONFIGURATION, SET_INTERFACE and bus reset clear mailbox and
+toggles. CLEAR_FEATURE(ENDPOINT_HALT) resets the addressed toggle.
+BOUT/BIN count accepted OUT / acknowledged IN packets; DUP counts duplicate
+OUT. UART only reports periodic changed counters, not individual bulk packets.
+No streaming throughput claim: test with one write followed by one read.
+RTL and Windows host test not yet run on hardware.
+
+```sh
+iverilog -g2012 -s usb_bulk_tb -o /tmp/usb_bulk_tb rtl/usb_setup_ack.v sim/usb_bulk_tb.v
+vvp /tmp/usb_bulk_tb
+```

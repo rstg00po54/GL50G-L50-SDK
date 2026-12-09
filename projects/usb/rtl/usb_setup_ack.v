@@ -1,4 +1,4 @@
-// EP0 enumeration and unimplemented Bulk endpoint NAK responses.
+// EP0 enumeration and EP1 single-packet Bulk loopback.
 // Keep the proven 50 MHz turnaround; do not advance on unacknowledged IN.
 module usb_setup_ack(
     input clk, input rst_n, input [1:0] line,
@@ -13,12 +13,14 @@ module usb_setup_ack(
     output reg configured,
     output reg [31:0] config_count,
     output wire setup_log_valid,
-    output reg [31:0] ms_ack_count
+    output reg [31:0] ms_ack_count,
+    input [511:0] rx_payload,
+    output reg [31:0] bulk_out_count, bulk_in_count, bulk_dup_count
 );
     localparam J=2'b10;
     localparam LISTEN=2'd0, TURN=2'd1, WAIT_TX=2'd2;
     localparam REPLY_ACK=3'd0, REPLY_DESC=3'd1, REPLY_STATUS=3'd2,
-               REPLY_ADDR=3'd3, REPLY_CONFIG=3'd4, REPLY_STALL=3'd5, REPLY_NAK=3'd6;
+               REPLY_ADDR=3'd3, REPLY_CONFIG=3'd4, REPLY_STALL=3'd5, REPLY_NAK=3'd6, REPLY_BULK=3'd7;
     reg [1:0] state;
     reg [2:0] reply;
     reg pending_setup, pending_out, desc_ready, status_ready, awaiting_ack;
@@ -34,6 +36,10 @@ module usb_setup_ack(
     reg config_ready, pending_config, stall_ready, pending_bulk_out, pending_stall_out;
     reg [6:0] pending_addr;
     reg address_ready;
+    reg bulk_full, bulk_out_toggle, bulk_in_toggle;
+    reg [6:0] bulk_len;
+    reg [511:0] bulk_buffer;
+    reg clear_ready, clear_in;
     // USB 2.10 advertises BOS support; bcdDevice 1.02 avoids old OS descriptor cache.
     // VID/PID retained for local bench use. iManufacturer=1, iProduct=2.
     localparam [143:0] DEVICE_DESC = 144'h010002010102000112094000000002100112;
@@ -93,6 +99,9 @@ module usb_setup_ack(
                                 (configured && (packet_data[87:80]==1 || packet_data[87:80]==8'h81)));
     wire get_interface_request = packet_data[119:56]==64'h810a000000000100 && configured;
     wire set_interface_request = packet_data[119:56]==64'h010b000000000000 && configured;
+    wire clear_halt_request = configured &&
+        (packet_data[119:56]==64'h0201000001000000 ||
+         packet_data[119:56]==64'h0201000081000000);
     wire bulk_token = packet_len==3 && token_word[10:7]==1 &&
                       token_word[6:0]==device_addr && configured;
     // Accepted SETUP payload event, independent of UART availability.
@@ -104,11 +113,12 @@ module usb_setup_ack(
     usb_fs_tx tx (
         .clk(clk), .rst_n(rst_n), .abort_tx(bus_reset), .start(tx_start),
         .pid(reply==REPLY_STALL ? 8'h1e : reply==REPLY_NAK ? 8'h5a :
+             reply==REPLY_BULK ? (bulk_in_toggle ? 8'h4b : 8'hc3) :
              reply==REPLY_DESC ? (desc_toggle ? 8'h4b : 8'hc3) :
              (reply==REPLY_ADDR || reply==REPLY_CONFIG) ? 8'h4b : 8'hd2),
-        .payload(desc_payload),
-        .payload_len(reply==REPLY_DESC ? desc_len : 7'd0),
-        .with_crc(reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG),
+        .payload(reply==REPLY_BULK ? bulk_buffer : desc_payload),
+        .payload_len(reply==REPLY_BULK ? bulk_len : reply==REPLY_DESC ? desc_len : 7'd0),
+        .with_crc(reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG || reply==REPLY_BULK),
         .oe(tx_oe), .symbol(tx_line), .done(tx_done)
     );
     always @(posedge clk or negedge rst_n) begin
@@ -119,10 +129,13 @@ module usb_setup_ack(
             token_timeout<=0; ack_timeout<=0; desc_remaining<=0;
             desc_toggle<=1; ms_read<=0; ms_full<=0; ms_chunk<=0;
             ack_count<=0; crc_errors<=0; desc_count<=0; ms_ack_count<=0;
+            bulk_out_count<=0; bulk_in_count<=0; bulk_dup_count<=0;
             host_ack_count<=0; status_count<=0;
             device_addr<=0; pending_addr<=0; address_ready<=0; address_count<=0;
             configured<=0; config_count<=0; config_ready<=0; pending_config<=0;
             stall_ready<=0; pending_bulk_out<=0; pending_stall_out<=0; desc_payload<=0;
+            bulk_full<=0; bulk_out_toggle<=0; bulk_in_toggle<=0; bulk_len<=0;
+            bulk_buffer<=0; clear_ready<=0; clear_in<=0;
         end else if(bus_reset) begin
             state<=LISTEN; reply<=REPLY_ACK; turnaround<=0;
             pending_setup<=0; pending_out<=0; desc_ready<=0;
@@ -132,6 +145,8 @@ module usb_setup_ack(
             device_addr<=0; pending_addr<=0; address_ready<=0;
             configured<=0; config_ready<=0; pending_config<=0;
             stall_ready<=0; pending_bulk_out<=0; pending_stall_out<=0; desc_payload<=0;
+            bulk_full<=0; bulk_out_toggle<=0; bulk_in_toggle<=0; bulk_len<=0;
+            bulk_buffer<=0; clear_ready<=0; clear_in<=0;
         end else begin
             if(pending_setup || pending_out || pending_bulk_out || pending_stall_out) begin
                 if(token_timeout==4095) begin pending_setup<=0; pending_out<=0;
@@ -151,7 +166,7 @@ module usb_setup_ack(
                         else if(ep0_token) begin
                             pending_setup<=1; token_timeout<=0;
                             desc_ready<=0; status_ready<=0; address_ready<=0;
-                            config_ready<=0; stall_ready<=0;
+                            config_ready<=0; stall_ready<=0; clear_ready<=0;
                             desc_toggle<=1; ms_read<=0; ms_full<=0; ms_chunk<=0;
                         end
                     end else if(pending_setup && token_timeout<4095 &&
@@ -165,12 +180,13 @@ module usb_setup_ack(
                                         get_status_endpoint || get_interface_request;
                             address_ready<=address_request;
                             pending_addr<=packet_data[102:96];
-                            config_ready<=set_config_request || set_interface_request;
+                            config_ready<=set_config_request || set_interface_request || clear_halt_request;
+                            clear_ready<=clear_halt_request; clear_in<=packet_data[87];
                             pending_config<=set_interface_request ? configured : packet_data[96];
                             stall_ready<=!(device_request || config_desc_request || extra_desc_request || get_config_request ||
                                           get_status_device || get_status_interface || get_status_endpoint ||
                                           get_interface_request || address_request ||
-                                          set_config_request || set_interface_request);
+                                          set_config_request || set_interface_request || clear_halt_request);
                             if(device_request) begin
                                 desc_payload<={368'b0,DEVICE_DESC};
                                 desc_remaining<=request_len>18 ? 6'd18 : request_len[5:0];
@@ -212,17 +228,28 @@ module usb_setup_ack(
                         end else if(ep0_token && stall_ready) begin
                             reply<=REPLY_STALL; state<=TURN; turnaround<=0;
                         end else if(bulk_token) begin
-                            reply<=REPLY_NAK; state<=TURN; turnaround<=0;
+                            reply<=bulk_full ? REPLY_BULK : REPLY_NAK; state<=TURN; turnaround<=0;
                         end
                     end else if(awaiting_ack && ack_timeout<999 && pid==8'hd2 && packet_len==1) begin
                         if(reply==REPLY_ADDR && address_ready) begin
                             device_addr<=pending_addr;
                             address_ready<=0;
                             address_count<=address_count+1'b1;
-                            configured<=0;
+                            configured<=0; bulk_full<=0; bulk_in_toggle<=0; bulk_out_toggle<=0;
                         end else if(reply==REPLY_CONFIG && config_ready) begin
-                            configured<=pending_config; config_ready<=0;
-                            config_count<=config_count+1'b1;
+                            config_ready<=0;
+                            if(clear_ready) begin
+                                clear_ready<=0;
+                                if(clear_in) bulk_in_toggle<=0;
+                                else bulk_out_toggle<=0;
+                            end else begin
+                                configured<=pending_config;
+                                config_count<=config_count+1'b1;
+                                bulk_full<=0; bulk_in_toggle<=0; bulk_out_toggle<=0;
+                            end
+                        end else if(reply==REPLY_BULK && bulk_full) begin
+                            bulk_full<=0; bulk_in_toggle<=~bulk_in_toggle;
+                            bulk_in_count<=bulk_in_count+1'b1;
                         end else if(reply==REPLY_DESC) begin
                             host_ack_count<=host_ack_count+1'b1;
                             if(desc_remaining>64) begin
@@ -253,7 +280,18 @@ module usb_setup_ack(
                                 (pid==8'hc3 || pid==8'h4b) && packet_len>=3 && packet_len<=67) begin
                         if(!data_crc_ok) crc_errors<=crc_errors+1'b1;
                         else begin
-                            reply<=pending_bulk_out ? REPLY_NAK : REPLY_STALL;
+                            if(pending_stall_out) reply<=REPLY_STALL;
+                            else if((pid==8'h4b)!=bulk_out_toggle) begin
+                                // Duplicate OUT after lost ACK: acknowledge, do not enqueue twice.
+                                reply<=REPLY_ACK; bulk_dup_count<=bulk_dup_count+1'b1;
+                            end else if(bulk_full) reply<=REPLY_NAK;
+                            else begin
+                                bulk_buffer<=rx_payload;
+                                bulk_len<=packet_len-8'd3;
+                                bulk_full<=1; bulk_out_toggle<=~bulk_out_toggle;
+                                bulk_out_count<=bulk_out_count+1'b1;
+                                reply<=REPLY_ACK;
+                            end
                             state<=TURN; turnaround<=0;
                         end
                     end
@@ -271,7 +309,7 @@ module usb_setup_ack(
                 end
                 WAIT_TX: if(tx_done) begin
                     state<=LISTEN;
-                    if(reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG) begin awaiting_ack<=1; ack_timeout<=0; end
+                    if(reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG || reply==REPLY_BULK) begin awaiting_ack<=1; ack_timeout<=0; end
                 end
                 default: state<=LISTEN;
             endcase
