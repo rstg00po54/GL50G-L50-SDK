@@ -10,7 +10,7 @@ wire [31:0] ms_ack_count;
 wire [31:0] bo,bi,bd; reg [511:0] rx_payload=0;
 wire oe; wire [1:0] tx; wire [31:0] a,e,d,h,s,ac;
 wire [6:0] addr;
-always #10 clk=~clk;
+always #10.416667 clk=~clk;
 usb_setup_ack dut(clk,rst_n,line,valid,len,data,crc_ok,oe,tx,a,e,bus_reset,d,h,s,addr,ac,configured,config_count,setup_log_valid,ms_ack_count,rx_payload,bo,bi,bd);
 function [15:0] token;
 input [6:0] address;

@@ -5,24 +5,52 @@ module usb_reset_test(
     output reg uart_txd, output led,
     output wire usb_pullup
 );
+    // All USB/UART logic uses a single 48 MHz clock. Raw LOCK also
+    // gates the physical pins, independently of the derived clock.
+    wire phy_clk, pll_lock;
+    reg [14:0] pll_reset_count;
+    reg lock_s1, lock_s2, lock_seen, lock_lost;
+    wire pll_reset = !sys_rst_n || pll_reset_count<15'd25000;
+    always @(posedge sys_clk or negedge sys_rst_n) begin
+        if(!sys_rst_n) begin
+            pll_reset_count<=0; lock_s1<=0; lock_s2<=0;
+            lock_seen<=0; lock_lost<=0;
+        end else begin
+            if(pll_reset_count<15'd25000) pll_reset_count<=pll_reset_count+1'b1;
+            lock_s1<=pll_lock; lock_s2<=lock_s1;
+            if(!pll_reset && lock_s2) lock_seen<=1;
+            if(lock_seen && !lock_s2) lock_lost<=1;
+        end
+    end
+    usb_pll48 pll48(.clkin(sys_clk),.reset(pll_reset),.clkout(phy_clk),.locked(pll_lock));
+    wire pll_safe = sys_rst_n && !pll_reset && pll_lock && !lock_lost;
+    reg [1:0] reset_release;
+    always @(posedge phy_clk or negedge pll_safe) begin
+        if(!pll_safe) reset_release<=0;
+        else reset_release<={reset_release[0],1'b1};
+    end
+    wire core_rst_n = reset_release[1];
+    // Raw lock loss must release all USB outputs, even if PLL stops.
+
     // Board-side 1.5 kOhm pull-up is supplied by A3, not by VCCO.
     // Keep D+ detached for one second after configuration/reset.
     wire attached;
     wire [1:0] fault_code;
     wire fault = |fault_code;
+    assign usb_pullup = pll_safe && core_rst_n && !fault && attached ? 1'b1 : 1'bz;
     wire [15:0] max_tx_cycles;
     usb_attach attach_ctrl (
-        .clk(sys_clk), .rst_n(sys_rst_n && !fault),
-        .attached(attached), .pullup_pin(usb_pullup)
+        .clk(phy_clk), .rst_n(core_rst_n && !fault),
+        .attached(attached), .pullup_pin()
     );
     reg [1:0] sync1, sync2, previous;
     reg [31:0] edges, resets;
     reg [15:0] se0_count;
     reg armed;
-    assign led = ~(|resets);
+    assign led = pll_safe && ~(|resets);
 
-    always @(posedge sys_clk or negedge sys_rst_n) begin
-        if (!sys_rst_n) begin
+    always @(posedge phy_clk or negedge core_rst_n) begin
+        if (!core_rst_n) begin
             sync1 <= 0; sync2 <= 0; previous <= 0;
             edges <= 0; resets <= 0; se0_count <= 0; armed <= 0;
         end else begin
@@ -34,7 +62,7 @@ module usb_reset_test(
             else if (sync2 == 2'b10) armed <= 1'b1;
             if (!attached || sync2 != 2'b00) se0_count <= 0;
             else if (armed) begin
-                if (se0_count == 16'd49999) begin
+                if (se0_count == 16'd47999) begin
                     resets <= resets + 1'b1;
                     armed <= 0;
                     se0_count <= 0;
@@ -59,26 +87,26 @@ module usb_reset_test(
     wire [31:0] ms_ack_count;
     wire [511:0] rx_payload;
     wire [31:0] bulk_out_count, bulk_in_count, bulk_dup_count;
-    wire bus_reset = attached && armed && sync2==2'b00 && se0_count==16'd49999;
+    wire bus_reset = attached && armed && sync2==2'b00 && se0_count==16'd47999;
     reg tx_oe_d1, tx_oe_d2;
-    always @(posedge sys_clk or negedge sys_rst_n) begin
-        if(!sys_rst_n) begin tx_oe_d1<=0; tx_oe_d2<=0; end
+    always @(posedge phy_clk or negedge core_rst_n) begin
+        if(!core_rst_n) begin tx_oe_d1<=0; tx_oe_d2<=0; end
         else begin tx_oe_d1<=tx_oe; tx_oe_d2<=tx_oe_d1; end
     end
-    wire pin_drive = attached && sys_rst_n && tx_oe && !fault;
+    wire pin_drive = pll_safe && attached && core_rst_n && tx_oe && !fault;
     wire rx_mute = fault || tx_oe || tx_oe_d1 || tx_oe_d2;
     assign usb_dp = pin_drive ? tx_line[1] : 1'bz;
     assign usb_dm = pin_drive ? tx_line[0] : 1'bz;
     usb_tx_guard guard (
-        .clk(sys_clk), .rst_n(sys_rst_n), .tx_oe(pin_drive),
+        .clk(phy_clk), .rst_n(core_rst_n), .tx_oe(pin_drive),
         .tx_symbol(tx_line), .sampled_line(sync2),
         .fault_code(fault_code), .max_tx_cycles(max_tx_cycles)
     );
     // On a latched fault retain counters for UART, reset protocol state
     // and mute RX. Pins and pull-up remain disabled until system reset.
-    wire logic_active = sys_rst_n && (attached || fault);
+    wire logic_active = core_rst_n && (attached || fault);
     usb_setup_ack responder (
-        .clk(sys_clk), .rst_n(logic_active), .line(sync2),
+        .clk(phy_clk), .rst_n(logic_active), .line(sync2),
         .packet_valid(packet_valid), .packet_len(packet_len),
         .packet_data(packet_data), .data_crc_ok(data_crc_ok),
         .tx_oe(tx_oe), .tx_line(tx_line), .ack_count(ack_count),
@@ -90,7 +118,7 @@ module usb_reset_test(
         .bulk_out_count(bulk_out_count), .bulk_in_count(bulk_in_count), .bulk_dup_count(bulk_dup_count)
     );
     usb_fs_rx rx (
-        .clk(sys_clk), .rst_n(logic_active), .line(sync2),
+        .clk(phy_clk), .rst_n(logic_active), .line(sync2),
         .packet_valid(packet_valid), .packet_len(packet_len),
         .packet_data(packet_data), .sync_hits(sync_hits),
         .bad_packets(bad_packets), .data_crc_ok(data_crc_ok), .mute(rx_mute), .rx_payload(rx_payload)
@@ -105,13 +133,13 @@ module usb_reset_test(
     reg [25:0] interval;
     reg sending;
     reg boot_pending;
-    wire status_due = interval == 26'd24999999;
+    wire status_due = interval == 26'd23999999;
     wire pop = !sending && !boot_pending && !status_due && used != 0;
     wire push = setup_log_valid && ((used < 64) || pop);
     wire [63:0] head = fifo[rd_ptr];
 
-    always @(posedge sys_clk or negedge sys_rst_n) begin
-        if (!sys_rst_n) begin
+    always @(posedge phy_clk or negedge core_rst_n) begin
+        if (!core_rst_n) begin
             wr_ptr <= 0; rd_ptr <= 0; used <= 0; dropped <= 0;
         end else begin
             if (push) begin
@@ -153,11 +181,11 @@ module usb_reset_test(
         end
     endfunction
 
-    // ASCII output, 115200 8N1, 434 clocks per bit.
+    // ASCII output, 115200 8N1, 417 clocks per bit.
     // All fields are hexadecimal. A SETUP line has 31 characters.
-    localparam STATUS_N = 297;
+    localparam STATUS_N = 296;
     localparam RX_N = 31;
-    localparam BOOT_N = 42;
+    localparam BOOT_N = 40;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
     // SOF traffic changes EDGE/SYNC continuously even when idle.
@@ -175,8 +203,8 @@ module usb_reset_test(
     reg [9:0] tx_shift;
     reg [3:0] bits_left;
     reg [8:0] baud_count;
-    always @(posedge sys_clk or negedge sys_rst_n) begin
-        if (!sys_rst_n) begin
+    always @(posedge phy_clk or negedge core_rst_n) begin
+        if (!core_rst_n) begin
             interval <= 0; sending <= 0; remaining <= 0;
             status_last <= 0; status_reported <= 0;
             boot_pending <= 1'b1;
@@ -188,7 +216,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.8.1 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.9 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
@@ -197,7 +225,7 @@ module usb_reset_test(
                     if (!status_reported || status_now != status_last) begin
                     status_last <= status_now;
                     status_reported <= 1;
-                    message <= {"V081 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V09 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
@@ -237,7 +265,7 @@ module usb_reset_test(
                     remaining <= remaining - 1'b1;
                     bits_left <= 10; baud_count <= 0; uart_txd <= 0;
                 end
-            end else if (baud_count == 9'd433) begin
+            end else if (baud_count == 9'd416) begin
                 baud_count <= 0;
                 tx_shift <= {1'b1,tx_shift[9:1]};
                 uart_txd <= tx_shift[1];
@@ -247,9 +275,9 @@ module usb_reset_test(
     end
 endmodule
 
-// Experimental 50 MHz / 12 Mbps fractional-phase receiver.
+// Experimental 48 MHz / 12 Mbps four-sample receiver.
 // J=10, K=01, SE0=00, SE1=11. A phase accumulator samples near
-// bit center and re-centers on every J/K transition. No PLL required.
+// bit center and re-centers on every J/K transition. PLL supplies 48 MHz.
 // Not a USB-compliant analog receiver or a verified production CDR.
 module usb_fs_rx(
     input clk, input rst_n, input [1:0] line,
@@ -263,9 +291,8 @@ module usb_fs_rx(
     localparam J=2'b10, K=2'b01, SE0=2'b00;
     localparam IDLE=2'd0, SYNC=2'd1, DATA=2'd2, WAIT_J=2'd3;
     reg [1:0] state, prev_line, last_symbol;
-    reg [5:0] phase;
-    wire [6:0] next_phase = {1'b0,phase} + 7'd12;
-    wire tick = phase < 25 && next_phase >= 25;
+    reg [1:0] phase;
+    wire tick = phase == 2'd1;
     wire jk_edge = (prev_line==J && line==K) ||
                    (prev_line==K && line==J);
     reg [2:0] bit_index, ones;
@@ -310,7 +337,7 @@ module usb_fs_rx(
                 WAIT_J: if (line == J) state <= IDLE;
                 IDLE: begin
                     if (prev_line == J && line == K) begin
-                        state <= SYNC; phase <= 6;
+                        state <= SYNC; phase <= 0;
                         last_symbol <= J; bit_index <= 0; shift <= 0;
                         ones <= 0; se0_bits <= 0; count <= 0;
                         capture <= 0; pid_ok <= 0; is_sof <= 0;
@@ -318,10 +345,9 @@ module usb_fs_rx(
                     end else if (line != J) state <= WAIT_J;
                 end
                 SYNC, DATA: begin
-                    if (jk_edge) phase <= 6;
+                    if (jk_edge) phase <= 0;
                     else begin
-                        phase <= next_phase >= 50 ?
-                                 next_phase - 7'd50 : next_phase[5:0];
+                        phase <= phase + 1'b1;
                         if (tick) begin
                             if (line == SE0) begin
                                 if (state == SYNC || se0_bits == 2) begin
@@ -399,7 +425,7 @@ endmodule
 // The high-Z state removes the external pull-up. It must never be tied
 // directly to VCCO or D+ without the 1.5 kOhm series pull-up resistor.
 module usb_attach #(
-    parameter integer ATTACH_CYCLES = 50000000
+    parameter integer ATTACH_CYCLES = 48000000
 )(
     input wire clk, input wire rst_n,
     output reg attached,
@@ -425,12 +451,12 @@ endmodule
 
 // Independent pin-drive guard. At 12 Mb/s a maximum-size FS data packet,
 // including worst-case bit stuffing and EOP, is under 55 us.
-// 3300 clocks at 50 MHz = 66 us. This is a fault bound, not a USB timer.
+// 3168 clocks at 48 MHz = 66 us. This is a fault bound, not a USB timer.
 // Compare synchronized pin levels against equally delayed transmit symbols.
 // Four consecutive mismatching clocks reject isolated sampling skew.
 // Readback is only a digital diagnostic; electrical contention can be invisible.
 module usb_tx_guard #(
-    parameter integer MAX_TX_CYCLES=3300,
+    parameter integer MAX_TX_CYCLES=3168,
     parameter integer MISMATCH_CYCLES=4
 )(
     input clk, input rst_n, input tx_oe,

@@ -4,7 +4,7 @@ reg clk=0,rst_n=1,drive=0,inject=0;
 reg [1:0] sym=2'b10,s1=0,s2=0;
 wire [1:0] fault;
 wire [15:0] max_cycles;
-always #10 clk=~clk;
+always #10.416667 clk=~clk;
 wire oe=drive && fault==0;
 always @(posedge clk) begin
     s1<=inject ? ~sym : sym;

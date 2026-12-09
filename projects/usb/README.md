@@ -264,3 +264,40 @@ iverilog -g2012 -s usb_tx_guard_tb -o /tmp/usb_guard_tb rtl/usb_reset_test.v sim
 vvp /tmp/usb_guard_tb
 ```
 Not yet synthesized, simulated or tested in hardware.
+
+### V0.9 PLL 48 MHz timing experiment
+
+V0.8.1 passed 11 initial loopbacks; a later run failed on OUT after
+one unconfirmed IN (BOUT=20, BIN=19). Electrical root cause is unresolved.
+V0.9 uses a dedicated GTP_PLL_E3, integer dividers I=5, F=96, O=20
+(50 MHz reference, 960 MHz VCO, 48 MHz nominal output).
+The original board's PLL example demonstrates the primitive interface;
+the new ratio selection still needs validation by PDS for PGL50G.
+All USB, UART and diagnostics use the 48 MHz domain, no USB data CDC.
+50 MHz domain only supervises PLL reset (0.5 ms) and lock. Raw lock
+gates D+/D-/pull-up, reset releases synchronously at 48 MHz, observed
+loss of lock latches detach until external reset. TX is exactly four
+clocks per bit; RX re-centers a modulo-four sampler on J/K edges.
+UART divisor 417, attach 48M clocks, reset detection 48000 clocks,
+status 24M clocks, guard 3168 clocks (66 us), ACK window 192 clocks.
+TXMAX units now 1/48 MHz. I/O pin configuration unchanged.
+No descriptor, Bulk buffering or endpoint semantics changed.
+
+Build-only with USB cable disconnected:
+```sh
+git pull --ff-only && BUILD_ONLY=1 ./download.sh
+```
+Inspect PLL resource count, generated clock frequency/period (~20.833 ns)
+and post-route timing. Do not assume PLL auto-derived clock constraints
+are correct until report confirms. Source 50 MHz port constraint remains.
+Do not run host USB tests before series resistors and isolated test hub.
+
+Standalone RTL tests (no vendor PLL model required when selecting a
+unit test top):
+```sh
+iverilog -g2012 -s usb_tx48_tb -o /tmp/usb_tx48 rtl/usb_setup_ack.v sim/usb_tx48_tb.v
+vvp /tmp/usb_tx48
+iverilog -g2012 -s usb_fs_rx_tb -o /tmp/usb_rx48 rtl/usb_reset_test.v sim/usb_fs_rx_tb.v
+vvp /tmp/usb_rx48
+```
+New PLL/RTL not yet synthesized, simulated or tested on hardware.

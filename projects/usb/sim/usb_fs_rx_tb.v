@@ -2,7 +2,7 @@
 module usb_fs_rx_tb;
     reg clk=0, rst_n=0;
     reg [1:0] line=2'b10;
-    always #10 clk=~clk;
+    always #10.416667 clk=~clk;
     wire valid;
     wire [7:0] len;
     wire [127:0] data;

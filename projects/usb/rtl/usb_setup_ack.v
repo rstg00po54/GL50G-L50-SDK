@@ -1,5 +1,5 @@
 // EP0 enumeration and EP1 single-packet Bulk loopback.
-// Keep the proven 50 MHz turnaround; do not advance on unacknowledged IN.
+// Keep the proven 48 MHz turnaround; do not advance on unacknowledged IN.
 module usb_setup_ack(
     input clk, input rst_n, input [1:0] line,
     input packet_valid, input [7:0] packet_len,
@@ -154,7 +154,7 @@ module usb_setup_ack(
                 else token_timeout<=token_timeout+1'b1;
             end
             if(awaiting_ack) begin
-                if(ack_timeout==199) awaiting_ack<=0;
+                if(ack_timeout==191) awaiting_ack<=0;
                 else ack_timeout<=ack_timeout+1'b1;
             end
             case(state)
@@ -230,7 +230,7 @@ module usb_setup_ack(
                         end else if(bulk_token) begin
                             reply<=bulk_full ? REPLY_BULK : REPLY_NAK; state<=TURN; turnaround<=0;
                         end
-                    end else if(awaiting_ack && ack_timeout<199 && pid==8'hd2 && packet_len==1) begin
+                    end else if(awaiting_ack && ack_timeout<191 && pid==8'hd2 && packet_len==1) begin
                         if(reply==REPLY_ADDR && address_ready) begin
                             device_addr<=pending_addr;
                             address_ready<=0;
@@ -329,13 +329,12 @@ module usb_fs_tx(
     localparam J=2'b10, K=2'b01, SE0=2'b00;
     localparam IDLE=3'd0, BITS=3'd1, EOP0=3'd2, EOP1=3'd3, EOPJ=3'd4;
     reg [2:0] state, ones;
-    reg [5:0] phase;
+    reg [1:0] phase;
     reg [527:0] shifter;
     reg [9:0] bits_left, payload_bits;
     reg [4:0] crc_left;
     reg [15:0] crc;
-    wire [6:0] next_phase = {1'b0,phase}+7'd12;
-    wire bit_end = next_phase>=50;
+    wire bit_end = phase==2'd3;
     wire next_bit = bits_left!=0 ? shifter[0] : ~crc[0];
     always @(posedge clk or negedge rst_n) begin
         if(!rst_n) begin
@@ -358,7 +357,7 @@ module usb_fs_tx(
                     crc<=16'hffff;
                 end
             end else begin
-                phase<=bit_end ? next_phase-7'd50 : next_phase[5:0];
+                phase<=phase+1'b1;
                 if(bit_end) begin
                     case(state)
                         BITS: begin
