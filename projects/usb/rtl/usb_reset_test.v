@@ -145,6 +145,15 @@ module usb_reset_test(
         .bad_packets(bad_packets), .data_crc_ok(data_crc_ok), .mute(rx_mute), .rx_payload(rx_payload)
     );
 
+    // Count every decoded host ACK, independently of the protocol FSM.
+    // This includes EP0 and duplicate ACKs; compare deltas with HOSTACK/BIN.
+    reg [31:0] raw_host_ack;
+    always @(posedge phy_clk or negedge core_rst_n) begin
+        if(!core_rst_n) raw_host_ack<=0;
+        else if(packet_valid && packet_len==1 && packet_data[127:120]==8'hd2)
+            raw_host_ack<=raw_host_ack+1'b1;
+    end
+
     // Log only accepted eight-byte EP0 SETUP payloads. No token/ACK spam.
     // 64-entry FIFO; logging cannot backpressure the USB state machine.
     reg [63:0] fifo [0:63];
@@ -204,20 +213,20 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 417 clocks per bit.
     // All fields are hexadecimal. A SETUP line has 31 characters.
-    localparam STATUS_N = 296;
+    localparam STATUS_N = 310;
     localparam RX_N = 31;
-    localparam BOOT_N = 40;
+    localparam BOOT_N = 41;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
     // SOF traffic changes EDGE/SYNC continuously even when idle.
     // Do not trigger logs on raw bus levels or physical activity counters.
-    // BAD is also sampled for diagnostics only (including malformed SOF).
-    // Keep protocol milestones, CRC errors and log FIFO overflow as triggers.
-    wire [426:0] status_now = {attached,resets,dropped,ack_count,crc_errors,
+    // BAD and decoded host ACKs also trigger snapshots, including when
+    // protocol counters stop progressing during a failed transaction.
+    wire [490:0] status_now = {bad_packets,raw_host_ack,attached,resets,dropped,ack_count,crc_errors,
                               desc_count,host_ack_count,status_count,device_addr,
                               address_count,configured,config_count,ms_ack_count,
                               bulk_out_count,bulk_in_count,bulk_dup_count,fault_code};
-    reg [426:0] status_last;
+    reg [490:0] status_last;
     reg status_reported;
     reg [N*8-1:0] message;
     reg [8:0] remaining;
@@ -237,7 +246,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.9 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.91 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
@@ -246,7 +255,7 @@ module usb_reset_test(
                     if (!status_reported || status_now != status_last) begin
                     status_last <= status_now;
                     status_reported <= 1;
-                    message <= {"V09 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V91 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
@@ -268,7 +277,8 @@ module usb_reset_test(
                                 " BIN=", hex32(bulk_in_count),
                                 " DUP=", hex32(bulk_dup_count),
                                 " FAULT=", hex8({6'b0,fault_code}),
-                                " TXMAX=", hex32({16'b0,max_tx_cycles}), 8'h0d,8'h0a};
+                                " TXMAX=", hex32({16'b0,max_tx_cycles}),
+                                " HACK=", hex32(raw_host_ack), 8'h0d,8'h0a};
                     remaining <= STATUS_N;
                     sending <= 1;
                     end
