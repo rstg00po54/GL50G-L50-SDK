@@ -1,4 +1,4 @@
-// PGL50G USB full-speed experimental SETUP ACK responder.
+// PGL50G USB full-speed experimental EP0 descriptor responder.
 module usb_reset_test(
     input sys_clk, input sys_rst_n,
     inout wire usb_dp, inout wire usb_dm,
@@ -47,7 +47,14 @@ module usb_reset_test(
     wire data_crc_ok;
     wire tx_oe;
     wire [1:0] tx_line;
-    wire [31:0] ack_count, crc_errors;
+    wire [31:0] ack_count, crc_errors, desc_count, host_ack_count, status_count;
+    wire bus_reset = attached && armed && sync2==2'b00 && se0_count==16'd49999;
+    reg tx_oe_d1, tx_oe_d2;
+    always @(posedge sys_clk or negedge sys_rst_n) begin
+        if(!sys_rst_n) begin tx_oe_d1<=0; tx_oe_d2<=0; end
+        else begin tx_oe_d1<=tx_oe; tx_oe_d2<=tx_oe_d1; end
+    end
+    wire rx_mute = tx_oe || tx_oe_d1 || tx_oe_d2;
     assign usb_dp = (attached && sys_rst_n && tx_oe) ? tx_line[1] : 1'bz;
     assign usb_dm = (attached && sys_rst_n && tx_oe) ? tx_line[0] : 1'bz;
     usb_setup_ack responder (
@@ -55,13 +62,15 @@ module usb_reset_test(
         .packet_valid(packet_valid), .packet_len(packet_len),
         .packet_data(packet_data), .data_crc_ok(data_crc_ok),
         .tx_oe(tx_oe), .tx_line(tx_line), .ack_count(ack_count),
-        .crc_errors(crc_errors)
+        .crc_errors(crc_errors), .bus_reset(bus_reset),
+        .desc_count(desc_count), .host_ack_count(host_ack_count),
+        .status_count(status_count)
     );
     usb_fs_rx rx (
         .clk(sys_clk), .rst_n(sys_rst_n && attached), .line(sync2),
         .packet_valid(packet_valid), .packet_len(packet_len),
         .packet_data(packet_data), .sync_hits(sync_hits),
-        .bad_packets(bad_packets), .data_crc_ok(data_crc_ok)
+        .bad_packets(bad_packets), .data_crc_ok(data_crc_ok), .mute(rx_mute)
     );
 
     // Sixteen packet snapshots bridge the much slower UART. SOF is
@@ -124,16 +133,17 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 434 clocks per bit.
     // All fields are hexadecimal. A packet line has 59 characters.
-    localparam STATUS_N = 123;
+    localparam STATUS_N = 170;
     localparam RX_N = 59;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
-    wire [226:0] status_now = {attached,sync2,resets,edges,sync_hits,
-                               bad_packets,dropped,ack_count,crc_errors};
-    reg [226:0] status_last;
+    wire [322:0] status_now = {attached,sync2,resets,edges,sync_hits,
+                               bad_packets,dropped,ack_count,crc_errors,
+                               desc_count,host_ack_count,status_count};
+    reg [322:0] status_last;
     reg status_reported;
     reg [N*8-1:0] message;
-    reg [6:0] remaining;
+    reg [7:0] remaining;
     reg [9:0] tx_shift;
     reg [3:0] bits_left;
     reg [8:0] baud_count;
@@ -152,7 +162,7 @@ module usb_reset_test(
                     if (!status_reported || status_now != status_last) begin
                     status_last <= status_now;
                     status_reported <= 1;
-                    message <= {"V03 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V04 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
@@ -161,7 +171,10 @@ module usb_reset_test(
                                 " BAD=", hex32(bad_packets),
                                 " DROP=", hex32(dropped),
                                 " ACK=", hex32(ack_count),
-                                " CRCERR=", hex32(crc_errors), 8'h0d,8'h0a};
+                                " CRCERR=", hex32(crc_errors),
+                                " DESC=", hex32(desc_count),
+                                " HOSTACK=", hex32(host_ack_count),
+                                " STATUS=", hex32(status_count), 8'h0d,8'h0a};
                     remaining <= STATUS_N;
                     sending <= 1;
                     end
@@ -199,7 +212,8 @@ module usb_fs_rx(
     output reg packet_valid, output reg [7:0] packet_len,
     output reg [127:0] packet_data,
     output reg [31:0] sync_hits, output reg [31:0] bad_packets,
-    output reg data_crc_ok
+    output reg data_crc_ok,
+    input mute
 );
     localparam J=2'b10, K=2'b01, SE0=2'b00;
     localparam IDLE=2'd0, SYNC=2'd1, DATA=2'd2, WAIT_J=2'd3;
@@ -243,7 +257,10 @@ module usb_fs_rx(
         end else begin
             prev_line <= line;
             packet_valid <= 0;
-            case (state)
+            if (mute) begin
+                state <= WAIT_J;
+                prev_line <= J;
+            end else case (state)
                 WAIT_J: if (line == J) state <= IDLE;
                 IDLE: begin
                     if (prev_line == J && line == K) begin

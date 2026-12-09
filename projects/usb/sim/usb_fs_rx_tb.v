@@ -8,7 +8,7 @@ module usb_fs_rx_tb;
     wire [127:0] data;
     wire [31:0] sync_hits,bad_packets;
     wire data_crc_ok;
-    usb_fs_rx dut(clk,rst_n,line,valid,len,data,sync_hits,bad_packets,data_crc_ok);
+    usb_fs_rx dut(clk,rst_n,line,valid,len,data,sync_hits,bad_packets,data_crc_ok,1'b0);
     integer seen=0, ones=0;
     reg [1:0] symbol=2'b10;
     task raw_bit;

@@ -7,10 +7,12 @@ V0.2 hardware captured valid SETUP and DATA0 (GET_DESCRIPTOR) packets.
 V0.2.1 adds automatic detach/attach on FPGA configuration or reset;
 USB TX remains disabled. The new attach logic is not yet tested in PDS or on hardware.
 
-V0.2.1 automatic reconnect passed on hardware. V0.3 adds a minimal
-SETUP ACK responder, CRC5 for SETUP tokens and incremental CRC16 for
-DATA0. No EP0 descriptor/IN response yet. V0.3 is untested in PDS and
-on the board.
+V0.2.1 automatic reconnect and V0.3 SETUP ACK passed hardware tests.
+V0.4 adds a generic packet serializer and address-zero EP0 device descriptor
+read, host ACK confirmation, and OUT/DATA1 status ACK. SET_ADDRESS,
+configuration descriptors, unsupported request STALL and full enumeration
+are not implemented. VID/PID 1209:0001 is a bench placeholder only.
+V0.4 has not been simulated or tested in PDS/hardware.
 
 ## Wiring
 
@@ -48,7 +50,7 @@ PDS databases or modifies the tracked project file. The clean build
 workspace is kept for diagnosis and reports. Defaults match the existing
 machine; override PDS_HOME, OPENOCD_HOME, FPGA_SHARE or JTAG_KHZ as
 needed. See docs/PGL50G_OpenOCD_JTAG_Flash_2026-12-07.md.
-The script is not yet tested on the actual WSL machine.
+The clean build/download script passed V0.3 hardware testing.
 UART 115200 8N1. After configuration or release of system reset, the
 pull-up is enabled after one second. A reset button press should also
 trigger detach/attach without replugging. Start serial capture first.
@@ -57,10 +59,10 @@ If attach fails, check A3 output/high-Z inference in PDS and use reset.
 ## Logs
 
 ```
-V03 ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000
+V04 ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000 DESC=00000000 HOSTACK=00000000 STATUS=00000000
 RX LEN=03 2D 00 10 -- -- -- -- -- -- -- -- -- -- -- -- --
 ```
-V03 identifies this ACK-capable firmware build. ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
+V04 identifies the EP0 descriptor build. ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
 All numeric fields hex. SYNC counts recognized sync fields, BAD counts
 post-SYNC framing/stuff/PID failures, DROP counts FIFO overflow.
 RX LEN counts bytes after SYNC, including PID and any CRC bytes
@@ -71,7 +73,10 @@ buffers packets before UART output. This is not a lossless bus analyzer.
 ACK counts launched ACK transmissions, not host acceptance. CRCERR
 counts bad SETUP token CRC or associated DATA0 CRC. A subsequent IN
 (69) for address zero endpoint zero is evidence of host acceptance.
-The RX may also observe the local ACK (D2). CRC is not yet checked
+RX is muted during local TX and its synchronizer tail. DESC counts
+launched descriptor packets, HOSTACK counts received host ACKs for them,
+and STATUS counts launched status-stage ACKs. ACK includes SETUP and
+status ACKs. Retransmitted IN sends the same DATA1 until host ACK. CRC is not yet checked
 for every packet type. TX uses fractional 50 MHz timing; jitter may
 exceed USB limits. The 50 MHz CDR and direct GPIO
 electrical levels are experimental, not a USB conformance solution.
@@ -84,8 +89,7 @@ vvp /tmp/usb_rx_tb
 ```
 
 Testbench drives nominal FS NRZI including stuffed bits and SOF filtering;
-packet test bytes are synthetic (CRC not checked). V0.2 has been compiled in PDS and tested on hardware. V0.2.1 has not yet
-been compiled or simulated. Test the attach module separately with:
+packet test bytes are synthetic (CRC not checked). V0.2 has been compiled in PDS and tested on hardware. V0.2.1 and V0.3 passed hardware testing. Test the attach module separately with:
 
 ```sh
 iverilog -g2012 -s usb_attach_tb -o /tmp/usb_attach_tb rtl/usb_reset_test.v rtl/usb_setup_ack.v sim/usb_attach_tb.v
@@ -105,3 +109,10 @@ The first status snapshot after reset is printed, then status is checked
 at the existing 500 ms interval and printed only if any reported field
 has changed. Identical idle snapshots are suppressed. RX packet events
 are still printed individually, including genuine host retransmissions.
+
+V0.4 EP0 sequencing test (not run yet):
+
+```sh
+iverilog -g2012 -s usb_ep0_tb -o /tmp/usb_ep0_tb rtl/usb_setup_ack.v sim/usb_ep0_tb.v
+vvp /tmp/usb_ep0_tb
+```
