@@ -1,4 +1,4 @@
-// Receive-only USB Full Speed electrical bring-up, 50 MHz.
+// PGL50G USB full-speed receive-only experiment. No drive on D+/D-.
 module usb_reset_test(
     input sys_clk, input sys_rst_n,
     input usb_dp, input usb_dm,
@@ -8,7 +8,7 @@ module usb_reset_test(
     reg [31:0] edges, resets;
     reg [15:0] se0_count;
     reg armed;
-    assign led = ~(|resets); // active-low indicator; UART is authoritative
+    assign led = ~(|resets);
 
     always @(posedge sys_clk or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
@@ -19,8 +19,6 @@ module usb_reset_test(
             sync2 <= sync1;
             previous <= sync2;
             if (sync2 != previous) edges <= edges + 1'b1;
-            // Require FS idle J before counting a reset: no false reset
-            // from an unplugged (SE0) bus. Count once per long SE0.
             if (sync2 == 2'b10) armed <= 1'b1;
             if (sync2 != 2'b00) se0_count <= 0;
             else if (armed) begin
@@ -33,10 +31,55 @@ module usb_reset_test(
         end
     end
 
-    // 115200 8N1, 434 cycles/bit. One ASCII snapshot every 0.5 s.
+    wire packet_valid;
+    wire [7:0] packet_len;
+    wire [127:0] packet_data;
+    wire [31:0] sync_hits, bad_packets;
+    usb_fs_rx rx (
+        .clk(sys_clk), .rst_n(sys_rst_n), .line(sync2),
+        .packet_valid(packet_valid), .packet_len(packet_len),
+        .packet_data(packet_data), .sync_hits(sync_hits),
+        .bad_packets(bad_packets)
+    );
+
+    // Sixteen packet snapshots bridge the much slower UART. SOF is
+    // filtered in the receiver. A full FIFO drops new packets explicitly.
+    reg [135:0] fifo [0:15];
+    reg [3:0] wr_ptr, rd_ptr;
+    reg [4:0] used;
+    reg [31:0] dropped;
+    reg [25:0] interval;
+    reg sending;
+    wire status_due = interval == 26'd24999999;
+    wire pop = !sending && !status_due && used != 0;
+    wire push = packet_valid && ((used < 16) || pop);
+    wire [135:0] head = fifo[rd_ptr];
+
+    always @(posedge sys_clk or negedge sys_rst_n) begin
+        if (!sys_rst_n) begin
+            wr_ptr <= 0; rd_ptr <= 0; used <= 0; dropped <= 0;
+        end else begin
+            if (push) begin
+                fifo[wr_ptr] <= {packet_len,packet_data};
+                wr_ptr <= wr_ptr + 1'b1;
+            end
+            if (pop) rd_ptr <= rd_ptr + 1'b1;
+            case ({push,pop})
+                2'b10: used <= used + 1'b1;
+                2'b01: used <= used - 1'b1;
+                default: ;
+            endcase
+            if (packet_valid && !push) dropped <= dropped + 1'b1;
+        end
+    end
+
     function [7:0] hexchar;
         input [3:0] n;
         begin hexchar = n < 10 ? 8'h30 + n : 8'h41 + (n - 10); end
+    endfunction
+    function [15:0] hex8;
+        input [7:0] n;
+        begin hex8 = {hexchar(n[7:4]),hexchar(n[3:0])}; end
     endfunction
     function [63:0] hex32;
         input [31:0] n;
@@ -46,12 +89,24 @@ module usb_reset_test(
                 hex32[63-i*8 -: 8] = hexchar(n[31-i*4 -: 4]);
         end
     endfunction
-    // "DP=1 DM=0 RESET=00000000 EDGE=00000000\r\n": 40 bytes.
-    localparam N = 40;
+    function [383:0] packet_hex;
+        input [7:0] len;
+        input [127:0] data;
+        integer i;
+        begin
+            for (i=0; i<16; i=i+1)
+                packet_hex[383-i*24 -: 24] =
+                    i < len ? {8'h20,hex8(data[127-i*8 -: 8])} : " --";
+        end
+    endfunction
+
+    // ASCII output, 115200 8N1, 434 clocks per bit.
+    // All fields are hexadecimal. A packet line has 59 characters.
+    localparam STATUS_N = 81;
+    localparam RX_N = 59;
+    localparam N = STATUS_N;
     reg [N*8-1:0] message;
-    reg [25:0] interval;
-    reg sending;
-    reg [5:0] remaining;
+    reg [6:0] remaining;
     reg [9:0] tx_shift;
     reg [3:0] bits_left;
     reg [8:0] baud_count;
@@ -61,33 +116,159 @@ module usb_reset_test(
             message <= 0; tx_shift <= 10'h3ff; bits_left <= 0;
             baud_count <= 0; uart_txd <= 1;
         end else begin
+            if (!status_due) interval <= interval + 1'b1;
             if (!sending) begin
                 uart_txd <= 1;
-                if (interval == 26'd24999999) begin
+                if (status_due) begin
                     interval <= 0;
                     message <= {"DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
-                                " EDGE=", hex32(edges), 8'h0d, 8'h0a};
-                    remaining <= N;
+                                " EDGE=", hex32(edges),
+                                " SYNC=", hex32(sync_hits),
+                                " BAD=", hex32(bad_packets),
+                                " DROP=", hex32(dropped), 8'h0d,8'h0a};
+                    remaining <= STATUS_N;
                     sending <= 1;
-                end else interval <= interval + 1'b1;
+                end else if (pop) begin
+                    message <= {"RX LEN=",hex8(head[135:128]),
+                                packet_hex(head[135:128],head[127:0]),
+                                8'h0d,8'h0a,{((N-RX_N)*8){1'b0}}};
+                    remaining <= RX_N;
+                    sending <= 1;
+                end
             end else if (bits_left == 0) begin
                 if (remaining == 0) sending <= 0;
                 else begin
-                    tx_shift <= {1'b1, message[N*8-1 -: 8], 1'b0};
-                    message <= {message[N*8-9:0], 8'h00};
+                    tx_shift <= {1'b1,message[N*8-1 -: 8],1'b0};
+                    message <= {message[N*8-9:0],8'h00};
                     remaining <= remaining - 1'b1;
-                    bits_left <= 10;
-                    baud_count <= 0;
-                    uart_txd <= 0;
+                    bits_left <= 10; baud_count <= 0; uart_txd <= 0;
                 end
             end else if (baud_count == 9'd433) begin
                 baud_count <= 0;
-                tx_shift <= {1'b1, tx_shift[9:1]};
+                tx_shift <= {1'b1,tx_shift[9:1]};
                 uart_txd <= tx_shift[1];
                 bits_left <= bits_left - 1'b1;
             end else baud_count <= baud_count + 1'b1;
+        end
+    end
+endmodule
+
+// Experimental 50 MHz / 12 Mbps fractional-phase receiver.
+// J=10, K=01, SE0=00, SE1=11. A phase accumulator samples near
+// bit center and re-centers on every J/K transition. No PLL required.
+// Not a USB-compliant analog receiver or a verified production CDR.
+module usb_fs_rx(
+    input clk, input rst_n, input [1:0] line,
+    output reg packet_valid, output reg [7:0] packet_len,
+    output reg [127:0] packet_data,
+    output reg [31:0] sync_hits, output reg [31:0] bad_packets
+);
+    localparam J=2'b10, K=2'b01, SE0=2'b00;
+    localparam IDLE=2'd0, SYNC=2'd1, DATA=2'd2, WAIT_J=2'd3;
+    reg [1:0] state, prev_line, last_symbol;
+    reg [5:0] phase;
+    wire [6:0] next_phase = {1'b0,phase} + 7'd12;
+    wire tick = phase < 25 && next_phase >= 25;
+    wire jk_edge = (prev_line==J && line==K) ||
+                   (prev_line==K && line==J);
+    reg [2:0] bit_index, ones;
+    reg [7:0] shift;
+    reg [1:0] se0_bits;
+    reg [7:0] count;
+    reg [127:0] capture;
+    reg pid_ok, is_sof;
+    wire decoded = line == last_symbol;
+    wire [7:0] byte_value = {decoded,shift[7:1]};
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            state <= WAIT_J; prev_line <= SE0; last_symbol <= J;
+            phase <= 0; bit_index <= 0; ones <= 0; shift <= 0;
+            se0_bits <= 0; count <= 0; capture <= 0;
+            pid_ok <= 0; is_sof <= 0;
+            packet_valid <= 0; packet_len <= 0; packet_data <= 0;
+            sync_hits <= 0; bad_packets <= 0;
+        end else begin
+            prev_line <= line;
+            packet_valid <= 0;
+            case (state)
+                WAIT_J: if (line == J) state <= IDLE;
+                IDLE: begin
+                    if (prev_line == J && line == K) begin
+                        state <= SYNC; phase <= 6;
+                        last_symbol <= J; bit_index <= 0; shift <= 0;
+                        ones <= 0; se0_bits <= 0; count <= 0;
+                        capture <= 0; pid_ok <= 0; is_sof <= 0;
+                    end else if (line != J) state <= WAIT_J;
+                end
+                SYNC, DATA: begin
+                    if (jk_edge) phase <= 6;
+                    else begin
+                        phase <= next_phase >= 50 ?
+                                 next_phase - 7'd50 : next_phase[5:0];
+                        if (tick) begin
+                            if (line == SE0) begin
+                                if (state == SYNC || se0_bits == 2) begin
+                                    state <= WAIT_J;
+                                    if (state == DATA)
+                                        bad_packets <= bad_packets + 1'b1;
+                                end else se0_bits <= se0_bits + 1'b1;
+                            end else if (se0_bits != 0) begin
+                                // EOP: two SE0 bit samples followed by J.
+                                if (line == J && se0_bits == 2 &&
+                                    state == DATA && bit_index == 0 &&
+                                    ones != 6 && count != 0 && pid_ok) begin
+                                    if (!is_sof) begin
+                                        packet_valid <= 1;
+                                        packet_len <= count;
+                                        packet_data <= capture;
+                                    end
+                                end else bad_packets <= bad_packets + 1'b1;
+                                state <= line == J ? IDLE : WAIT_J;
+                            end else if (line != J && line != K) begin
+                                if (state == DATA)
+                                    bad_packets <= bad_packets + 1'b1;
+                                state <= WAIT_J;
+                            end else begin
+                                last_symbol <= line;
+                                if (state == SYNC) begin
+                                    shift <= byte_value;
+                                    bit_index <= bit_index + 1'b1;
+                                    if (bit_index == 7) begin
+                                        if (byte_value == 8'h80) begin
+                                            state <= DATA; ones <= 1;
+                                            sync_hits <= sync_hits + 1'b1;
+                                        end else state <= WAIT_J;
+                                    end
+                                end else if (ones == 6) begin
+                                    if (!decoded) ones <= 0;
+                                    else begin
+                                        bad_packets <= bad_packets + 1'b1;
+                                        state <= WAIT_J;
+                                    end
+                                end else begin
+                                    ones <= decoded ? ones + 1'b1 : 3'd0;
+                                    shift <= byte_value;
+                                    bit_index <= bit_index + 1'b1;
+                                    if (bit_index == 7) begin
+                                        if (count == 0) begin
+                                            pid_ok <= byte_value[7:4] ==
+                                                      ~byte_value[3:0];
+                                            is_sof <= byte_value == 8'ha5;
+                                        end
+                                        if (count < 16)
+                                            capture[127-count*8 -: 8] <= byte_value;
+                                        if (count != 255) count <= count + 1'b1;
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+                default: state <= WAIT_J;
+            endcase
         end
     end
 endmodule

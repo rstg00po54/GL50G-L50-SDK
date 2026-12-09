@@ -1,27 +1,45 @@
 # PGL50G USB Full Speed receive-only test
 
-First stage of a self-designed USB PHY / controller / BootROM. No USB transmit, no protocol decoder, no enumeration yet.
+V0.2: experimental 50 MHz fractional-phase recovery, SYNC, NRZI, bit
+unstuffing, PID complement check and EOP recognition. No PLL or USB TX.
+V0.1 reset/edge counters and UART have passed hardware bring-up.
 
-## Wiring (2025 L50 baseboard V1.0)
+## Wiring
 
-- J14-19 A4 = D+; J14-20 B4 = D-; J14-4 = GND.
-- J14-3 = Bank0 VCCO, verified 3.3 V only; connect to D+ via 1.5 kOhm.
-- J27 controls Bank0; only change with power off, and ensure other peripherals tolerate the voltage.
-- VBUS 5 V must not connect to GPIO. Use separate board power and a spare USB hub. Fixed pull-up is for bench testing only; do not leave attached to an unpowered host. Series matching and VBUS sensing are omitted for initial experiment, not a compliant PHY.
-- Both data pins are input-only, no internal pull-up.
-- T9 clock 50 MHz, T4 active-low reset, C15 UART TX, C8 LED. Clock/reset electrical constraints follow existing NEORV32 project. UART 115200 8N1.
+Unchanged: J14-19 A4 D+, J14-20 B4 D-, J14-4 GND, J14-3 verified
+3.3 V via 1.5 kOhm to D+. J27 selects Bank0. Both USB pins input-only.
+No USB VBUS 5 V to GPIO. Use separate board power, short wiring and a
+spare hub. Fixed pull-up for powered bench use only; not compliant PHY.
 
-## Build
+## Build / download
 
-Open pds/usb_reset_test.pds with PDS or use the same command-line project loading flow as projects/neorv32, with pds/impl.tcl. Inspect constraint and timing reports; use CRAM-only download, NOT flash. See docs/PGL50G_OpenOCD_JTAG_Flash_2026-12-07.md section 3.
+Same PDS project and impl.tcl as V0.1. Use existing command-line flow
+and CRAM-only SVF (see docs/PGL50G_OpenOCD_JTAG_Flash_2026-12-07.md).
+UART 115200 8N1; reconnect D+ pull-up after starting serial capture.
 
-## Test
+## Logs
 
-UART snapshot approximately twice a second:
 ```
-DP=1 DM=0 RESET=00000000 EDGE=00000000
-DP=1 DM=0 RESET=00000001 EDGE=00000023
+DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000
+RX LEN=03 2D 00 10 -- -- -- -- -- -- -- -- -- -- -- -- --
 ```
-Counters hexadecimal. RESET increments once after observing FS idle J then at least 1 ms of continuous SE0 (heuristic, not a formal USB reset qualification); EDGE counts sampled line-state changes, not exact transitions or bits. LED is intended active-low when any reset is recorded. After configuration, reconnect the D+ pull-up if the host has already stopped enumerating; no need to unplug the cable. Windows code 43 is expected because no packets are transmitted.
+All numeric fields hex. SYNC counts recognized sync fields, BAD counts
+post-SYNC framing/stuff/PID failures, DROP counts FIFO overflow.
+RX LEN counts bytes after SYNC, including PID and any CRC bytes
+(saturates at FF); first 16 bytes shown, unused positions --.
+SOF packets are filtered after basic framing checks. A 16-entry queue
+buffers packets before UART output. This is not a lossless bus analyzer.
+2D=SETUP, C3=DATA0, 4B=DATA1, 69=IN, E1=OUT.
+CRC5/CRC16 not checked in this version. The 50 MHz CDR and direct GPIO
+electrical levels are experimental, not a USB conformance solution.
 
-Status: initial RTL, not compiled in PDS or tested on hardware. No USB protocol claims.
+## Simulation
+
+```sh
+iverilog -g2012 -s usb_fs_rx_tb -o /tmp/usb_rx_tb rtl/usb_reset_test.v sim/usb_fs_rx_tb.v
+vvp /tmp/usb_rx_tb
+```
+
+Testbench drives nominal FS NRZI including stuffed bits and SOF filtering;
+packet test bytes are synthetic (CRC not checked). V0.2 not yet compiled
+in PDS, simulated or tested on hardware.
