@@ -1,7 +1,7 @@
-// PGL50G USB full-speed receive-only experiment. No drive on D+/D-.
+// PGL50G USB full-speed experimental SETUP ACK responder.
 module usb_reset_test(
     input sys_clk, input sys_rst_n,
-    input usb_dp, input usb_dm,
+    inout wire usb_dp, inout wire usb_dm,
     output reg uart_txd, output led,
     output wire usb_pullup
 );
@@ -44,11 +44,24 @@ module usb_reset_test(
     wire [7:0] packet_len;
     wire [127:0] packet_data;
     wire [31:0] sync_hits, bad_packets;
+    wire data_crc_ok;
+    wire tx_oe;
+    wire [1:0] tx_line;
+    wire [31:0] ack_count, crc_errors;
+    assign usb_dp = (attached && sys_rst_n && tx_oe) ? tx_line[1] : 1'bz;
+    assign usb_dm = (attached && sys_rst_n && tx_oe) ? tx_line[0] : 1'bz;
+    usb_setup_ack responder (
+        .clk(sys_clk), .rst_n(sys_rst_n && attached), .line(sync2),
+        .packet_valid(packet_valid), .packet_len(packet_len),
+        .packet_data(packet_data), .data_crc_ok(data_crc_ok),
+        .tx_oe(tx_oe), .tx_line(tx_line), .ack_count(ack_count),
+        .crc_errors(crc_errors)
+    );
     usb_fs_rx rx (
         .clk(sys_clk), .rst_n(sys_rst_n && attached), .line(sync2),
         .packet_valid(packet_valid), .packet_len(packet_len),
         .packet_data(packet_data), .sync_hits(sync_hits),
-        .bad_packets(bad_packets)
+        .bad_packets(bad_packets), .data_crc_ok(data_crc_ok)
     );
 
     // Sixteen packet snapshots bridge the much slower UART. SOF is
@@ -111,7 +124,7 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 434 clocks per bit.
     // All fields are hexadecimal. A packet line has 59 characters.
-    localparam STATUS_N = 90;
+    localparam STATUS_N = 119;
     localparam RX_N = 59;
     localparam N = STATUS_N;
     reg [N*8-1:0] message;
@@ -137,7 +150,9 @@ module usb_reset_test(
                                 " EDGE=", hex32(edges),
                                 " SYNC=", hex32(sync_hits),
                                 " BAD=", hex32(bad_packets),
-                                " DROP=", hex32(dropped), 8'h0d,8'h0a};
+                                " DROP=", hex32(dropped),
+                                " ACK=", hex32(ack_count),
+                                " CRCERR=", hex32(crc_errors), 8'h0d,8'h0a};
                     remaining <= STATUS_N;
                     sending <= 1;
                 end else if (pop) begin
@@ -173,7 +188,8 @@ module usb_fs_rx(
     input clk, input rst_n, input [1:0] line,
     output reg packet_valid, output reg [7:0] packet_len,
     output reg [127:0] packet_data,
-    output reg [31:0] sync_hits, output reg [31:0] bad_packets
+    output reg [31:0] sync_hits, output reg [31:0] bad_packets,
+    output reg data_crc_ok
 );
     localparam J=2'b10, K=2'b01, SE0=2'b00;
     localparam IDLE=2'd0, SYNC=2'd1, DATA=2'd2, WAIT_J=2'd3;
@@ -189,6 +205,19 @@ module usb_fs_rx(
     reg [7:0] count;
     reg [127:0] capture;
     reg pid_ok, is_sof;
+    reg [15:0] crc16;
+    function [15:0] crc16_byte;
+        input [15:0] old_crc;
+        input [7:0] value;
+        integer i;
+        reg [15:0] c;
+        begin
+            c = old_crc;
+            for (i=0;i<8;i=i+1)
+                c = (c[0] ^ value[i]) ? (c >> 1) ^ 16'ha001 : c >> 1;
+            crc16_byte = c;
+        end
+    endfunction
     wire decoded = line == last_symbol;
     wire [7:0] byte_value = {decoded,shift[7:1]};
 
@@ -200,6 +229,7 @@ module usb_fs_rx(
             pid_ok <= 0; is_sof <= 0;
             packet_valid <= 0; packet_len <= 0; packet_data <= 0;
             sync_hits <= 0; bad_packets <= 0;
+            crc16 <= 16'hffff; data_crc_ok <= 0;
         end else begin
             prev_line <= line;
             packet_valid <= 0;
@@ -211,6 +241,7 @@ module usb_fs_rx(
                         last_symbol <= J; bit_index <= 0; shift <= 0;
                         ones <= 0; se0_bits <= 0; count <= 0;
                         capture <= 0; pid_ok <= 0; is_sof <= 0;
+                        crc16 <= 16'hffff;
                     end else if (line != J) state <= WAIT_J;
                 end
                 SYNC, DATA: begin
@@ -234,6 +265,7 @@ module usb_fs_rx(
                                         packet_valid <= 1;
                                         packet_len <= count;
                                         packet_data <= capture;
+                                        data_crc_ok <= crc16 == 16'hb001;
                                     end
                                 end else bad_packets <= bad_packets + 1'b1;
                                 state <= line == J ? IDLE : WAIT_J;
@@ -268,6 +300,8 @@ module usb_fs_rx(
                                                       ~byte_value[3:0];
                                             is_sof <= byte_value == 8'ha5;
                                         end
+                                        if (count != 0)
+                                            crc16 <= crc16_byte(crc16,byte_value);
                                         if (count < 16)
                                             capture[127-count*8 -: 8] <= byte_value;
                                         if (count != 255) count <= count + 1'b1;

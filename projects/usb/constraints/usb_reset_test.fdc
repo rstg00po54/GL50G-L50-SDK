@@ -24,12 +24,12 @@ define_attribute {p:led} {PAP_IO_DRIVE} {8}
 define_attribute {p:led} {PAP_IO_NONE} {TRUE}
 define_attribute {p:led} {PAP_IO_SLEW} {SLOW}
 
-define_attribute {p:usb_dp} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:usb_dp} {PAP_IO_DIRECTION} {INOUT}
 define_attribute {p:usb_dp} {PAP_IO_LOC} {A4}
 define_attribute {p:usb_dp} {PAP_IO_VCCIO} {3.3}
 define_attribute {p:usb_dp} {PAP_IO_STANDARD} {LVCMOS33}
 define_attribute {p:usb_dp} {PAP_IO_NONE} {TRUE}
-define_attribute {p:usb_dm} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:usb_dm} {PAP_IO_DIRECTION} {INOUT}
 define_attribute {p:usb_dm} {PAP_IO_LOC} {B4}
 define_attribute {p:usb_dm} {PAP_IO_VCCIO} {3.3}
 define_attribute {p:usb_dm} {PAP_IO_STANDARD} {LVCMOS33}
@@ -44,3 +44,7 @@ define_attribute {p:usb_pullup} {PAP_IO_STANDARD} {LVCMOS33}
 define_attribute {p:usb_pullup} {PAP_IO_DRIVE} {8}
 define_attribute {p:usb_pullup} {PAP_IO_NONE} {TRUE}
 define_attribute {p:usb_pullup} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:usb_dp} {PAP_IO_DRIVE} {8}
+define_attribute {p:usb_dp} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:usb_dm} {PAP_IO_DRIVE} {8}
+define_attribute {p:usb_dm} {PAP_IO_SLEW} {SLOW}

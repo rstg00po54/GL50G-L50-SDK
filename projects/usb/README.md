@@ -1,4 +1,4 @@
-# PGL50G USB Full Speed receive-only test
+# PGL50G USB Full Speed experiment
 
 V0.2: experimental 50 MHz fractional-phase recovery, SYNC, NRZI, bit
 unstuffing, PID complement check and EOP recognition. No PLL or USB TX.
@@ -6,6 +6,11 @@ V0.1 reset/edge counters and UART have passed hardware bring-up.
 V0.2 hardware captured valid SETUP and DATA0 (GET_DESCRIPTOR) packets.
 V0.2.1 adds automatic detach/attach on FPGA configuration or reset;
 USB TX remains disabled. The new attach logic is not yet tested in PDS or on hardware.
+
+V0.2.1 automatic reconnect passed on hardware. V0.3 adds a minimal
+SETUP ACK responder, CRC5 for SETUP tokens and incremental CRC16 for
+DATA0. No EP0 descriptor/IN response yet. V0.3 is untested in PDS and
+on the board.
 
 ## Wiring
 
@@ -15,7 +20,11 @@ J14-4 GND unchanged. Move only the supply end of the existing
 The other resistor end stays connected to D+. Do not connect A3
 directly to D+ or 3.3 V. Verify J27 Bank0 at 3.3 V.
 A3 drives high through the resistor when attached and is high-Z during
-detach. Both USB data pins remain input-only.
+detach. V0.3 makes D+/D- bidirectional. 22–33 ohm series resistors near the
+FPGA are recommended before TX testing. Connect the 1.5k pull-up to
+D+ on the cable side. Direct wiring without series resistors risks
+overshoot/contention and hardware damage. Use a spare hub for bench
+experiments; no compliance or electrical safety guarantee.
 No USB VBUS 5 V to GPIO. Use separate board power, short wiring and a
 spare hub. Powered bench use only; not a compliant PHY or VBUS sensing
 solution. Disconnect the host cable before powering down the board.
@@ -46,7 +55,7 @@ If attach fails, check A3 output/high-Z inference in PDS and use reset.
 ## Logs
 
 ```
-ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000
+ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000
 RX LEN=03 2D 00 10 -- -- -- -- -- -- -- -- -- -- -- -- --
 ```
 ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
@@ -57,13 +66,18 @@ RX LEN counts bytes after SYNC, including PID and any CRC bytes
 SOF packets are filtered after basic framing checks. A 16-entry queue
 buffers packets before UART output. This is not a lossless bus analyzer.
 2D=SETUP, C3=DATA0, 4B=DATA1, 69=IN, E1=OUT.
-CRC5/CRC16 not checked in this version. The 50 MHz CDR and direct GPIO
+ACK counts launched ACK transmissions, not host acceptance. CRCERR
+counts bad SETUP token CRC or associated DATA0 CRC. A subsequent IN
+(69) for address zero endpoint zero is evidence of host acceptance.
+The RX may also observe the local ACK (D2). CRC is not yet checked
+for every packet type. TX uses fractional 50 MHz timing; jitter may
+exceed USB limits. The 50 MHz CDR and direct GPIO
 electrical levels are experimental, not a USB conformance solution.
 
 ## Simulation
 
 ```sh
-iverilog -g2012 -s usb_fs_rx_tb -o /tmp/usb_rx_tb rtl/usb_reset_test.v sim/usb_fs_rx_tb.v
+iverilog -g2012 -s usb_fs_rx_tb -o /tmp/usb_rx_tb rtl/usb_reset_test.v rtl/usb_setup_ack.v sim/usb_fs_rx_tb.v
 vvp /tmp/usb_rx_tb
 ```
 
@@ -72,6 +86,13 @@ packet test bytes are synthetic (CRC not checked). V0.2 has been compiled in PDS
 been compiled or simulated. Test the attach module separately with:
 
 ```sh
-iverilog -g2012 -s usb_attach_tb -o /tmp/usb_attach_tb rtl/usb_reset_test.v sim/usb_attach_tb.v
+iverilog -g2012 -s usb_attach_tb -o /tmp/usb_attach_tb rtl/usb_reset_test.v rtl/usb_setup_ack.v sim/usb_attach_tb.v
 vvp /tmp/usb_attach_tb
+```
+
+ACK unit test (not run yet):
+
+```sh
+iverilog -g2012 -s usb_setup_ack_tb -o /tmp/usb_ack_tb rtl/usb_setup_ack.v sim/usb_setup_ack_tb.v
+vvp /tmp/usb_ack_tb
 ```

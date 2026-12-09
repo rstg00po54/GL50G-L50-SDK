@@ -19,6 +19,10 @@
         )
         (_widget wgt_my_design_src
             (_input
+                (_file "../rtl/usb_setup_ack.v"
+                    (_format verilog)
+                    (_timespec "2026-12-09T10:00:00")
+                )
                 (_file "../rtl/usb_reset_test.v" + "usb_reset_test"
                     (_format verilog)
                     (_timespec "2023-09-29T15:36:05")
