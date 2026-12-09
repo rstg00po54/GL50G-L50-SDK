@@ -116,3 +116,8 @@ V0.4 EP0 sequencing test (not run yet):
 iverilog -g2012 -s usb_ep0_tb -o /tmp/usb_ep0_tb rtl/usb_setup_ack.v sim/usb_ep0_tb.v
 vvp /tmp/usb_ep0_tb
 ```
+
+At FPGA program startup or system reset, UART emits one standalone
+`========== USB V0.4 START ==========` banner before status or packet logs.
+A USB bus reset does not repeat the banner. The normal change-only status
+reporting is unchanged.

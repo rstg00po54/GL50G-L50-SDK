@@ -81,8 +81,9 @@ module usb_reset_test(
     reg [31:0] dropped;
     reg [25:0] interval;
     reg sending;
+    reg boot_pending;
     wire status_due = interval == 26'd24999999;
-    wire pop = !sending && !status_due && used != 0;
+    wire pop = !sending && !boot_pending && !status_due && used != 0;
     wire push = packet_valid && ((used < 16) || pop);
     wire [135:0] head = fifo[rd_ptr];
 
@@ -135,6 +136,7 @@ module usb_reset_test(
     // All fields are hexadecimal. A packet line has 59 characters.
     localparam STATUS_N = 170;
     localparam RX_N = 59;
+    localparam BOOT_N = 40;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
     wire [322:0] status_now = {attached,sync2,resets,edges,sync_hits,
@@ -151,13 +153,20 @@ module usb_reset_test(
         if (!sys_rst_n) begin
             interval <= 0; sending <= 0; remaining <= 0;
             status_last <= 0; status_reported <= 0;
+            boot_pending <= 1'b1;
             message <= 0; tx_shift <= 10'h3ff; bits_left <= 0;
             baud_count <= 0; uart_txd <= 1;
         end else begin
             if (!status_due) interval <= interval + 1'b1;
             if (!sending) begin
                 uart_txd <= 1;
-                if (status_due) begin
+                if (boot_pending) begin
+                    boot_pending <= 1'b0;
+                    message <= {8'h0d,8'h0a,"========== USB V0.4 START ==========",
+                                8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
+                    remaining <= BOOT_N;
+                    sending <= 1;
+                end else if (status_due) begin
                     interval <= 0;
                     if (!status_reported || status_now != status_last) begin
                     status_last <= status_now;
