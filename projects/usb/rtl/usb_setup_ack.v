@@ -1,4 +1,4 @@
-// EP0 bring-up: GET_DESCRIPTOR(Device), status OUT and SET_ADDRESS.
+// EP0 enumeration and unimplemented Bulk endpoint NAK responses.
 // Keep the proven 50 MHz turnaround; do not advance on unacknowledged IN.
 module usb_setup_ack(
     input clk, input rst_n, input [1:0] line,
@@ -9,16 +9,23 @@ module usb_setup_ack(
     input bus_reset,
     output reg [31:0] desc_count, host_ack_count, status_count,
     output reg [6:0] device_addr,
-    output reg [31:0] address_count
+    output reg [31:0] address_count,
+    output reg configured,
+    output reg [31:0] config_count
 );
     localparam J=2'b10;
     localparam LISTEN=2'd0, TURN=2'd1, WAIT_TX=2'd2;
-    localparam REPLY_ACK=2'd0, REPLY_DESC=2'd1, REPLY_STATUS=2'd2, REPLY_ADDR=2'd3;
-    reg [1:0] state, reply;
+    localparam REPLY_ACK=3'd0, REPLY_DESC=3'd1, REPLY_STATUS=3'd2,
+               REPLY_ADDR=3'd3, REPLY_CONFIG=3'd4, REPLY_STALL=3'd5, REPLY_NAK=3'd6;
+    reg [1:0] state;
+    reg [2:0] reply;
     reg pending_setup, pending_out, desc_ready, status_ready, awaiting_ack;
-    reg [9:0] token_timeout, ack_timeout;
+    reg [11:0] token_timeout;
+    reg [9:0] ack_timeout;
     reg [3:0] turnaround;
-    reg [4:0] desc_len;
+    reg [5:0] desc_len;
+    reg [255:0] desc_payload;
+    reg config_ready, pending_config, stall_ready, pending_bulk_out, pending_stall_out;
     reg [6:0] pending_addr;
     reg address_ready;
     // 18 bytes, byte zero at LSB. Bench test identity only, no strings.
@@ -28,6 +35,9 @@ module usb_setup_ack(
         8'h12,8'h09,8'h40,8'h00,8'h00,8'h00,8'h02,8'h00,
         8'h01,8'h12
     };
+    // Configuration + interface + Bulk OUT 01 + Bulk IN 81 (32 bytes).
+    // Board is self-powered; no VBUS current drawn. No strings.
+    localparam [255:0] CONFIG_DESC = 256'h0000400281050700004002010507000000ff020000040900c000010100200209;
     function [4:0] token_crc5;
         input [10:0] payload;
         reg [4:0] c;
@@ -49,14 +59,31 @@ module usb_setup_ack(
     // SET_ADDRESS: recipient=device, wValue=0..127, wIndex=wLength=0.
     wire address_request = packet_data[119:104]==16'h0005 &&
                            !packet_data[103] && packet_data[95:56]==40'b0;
+    wire config_desc_request = packet_data[119:72]==48'h800600020000 && request_len!=0;
+    wire set_config_request = packet_data[119:104]==16'h0009 &&
+                              packet_data[103:96]<=1 && packet_data[95:56]==0 &&
+                              device_addr!=0;
+    wire get_config_request = packet_data[119:56]==64'h8008000000000100 && device_addr!=0;
+    wire get_status_device = packet_data[119:56]==64'h8000000000000200;
+    wire get_status_interface = packet_data[119:56]==64'h8100000000000200 && configured;
+    wire get_status_endpoint = packet_data[119:104]==16'h8200 &&
+                               packet_data[103:88]==0 &&
+                               packet_data[79:56]==24'h000200 &&
+                               (packet_data[87:80]==0 || packet_data[87:80]==8'h80 ||
+                                (configured && (packet_data[87:80]==1 || packet_data[87:80]==8'h81)));
+    wire get_interface_request = packet_data[119:56]==64'h810a000000000100 && configured;
+    wire set_interface_request = packet_data[119:56]==64'h010b000000000000 && configured;
+    wire bulk_token = packet_len==3 && token_word[10:7]==1 &&
+                      token_word[6:0]==device_addr && configured;
     wire tx_start = state==TURN && turnaround==7 && line==J && !bus_reset;
     wire tx_done;
     usb_fs_tx tx (
         .clk(clk), .rst_n(rst_n), .abort_tx(bus_reset), .start(tx_start),
-        .pid((reply==REPLY_DESC || reply==REPLY_ADDR) ? 8'h4b : 8'hd2),
-        .payload(DEVICE_DESC),
-        .payload_len(reply==REPLY_DESC ? desc_len : 5'd0),
-        .with_crc(reply==REPLY_DESC || reply==REPLY_ADDR),
+        .pid(reply==REPLY_STALL ? 8'h1e : reply==REPLY_NAK ? 8'h5a :
+             (reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG) ? 8'h4b : 8'hd2),
+        .payload(desc_payload),
+        .payload_len(reply==REPLY_DESC ? desc_len : 6'd0),
+        .with_crc(reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG),
         .oe(tx_oe), .symbol(tx_line), .done(tx_done)
     );
     always @(posedge clk or negedge rst_n) begin
@@ -68,15 +95,20 @@ module usb_setup_ack(
             ack_count<=0; crc_errors<=0; desc_count<=0;
             host_ack_count<=0; status_count<=0;
             device_addr<=0; pending_addr<=0; address_ready<=0; address_count<=0;
+            configured<=0; config_count<=0; config_ready<=0; pending_config<=0;
+            stall_ready<=0; pending_bulk_out<=0; pending_stall_out<=0; desc_payload<=0;
         end else if(bus_reset) begin
             state<=LISTEN; reply<=REPLY_ACK; turnaround<=0;
             pending_setup<=0; pending_out<=0; desc_ready<=0;
             status_ready<=0; awaiting_ack<=0;
             token_timeout<=0; ack_timeout<=0; desc_len<=0;
             device_addr<=0; pending_addr<=0; address_ready<=0;
+            configured<=0; config_ready<=0; pending_config<=0;
+            stall_ready<=0; pending_bulk_out<=0; pending_stall_out<=0; desc_payload<=0;
         end else begin
-            if(pending_setup || pending_out) begin
-                if(token_timeout==999) begin pending_setup<=0; pending_out<=0; end
+            if(pending_setup || pending_out || pending_bulk_out || pending_stall_out) begin
+                if(token_timeout==4095) begin pending_setup<=0; pending_out<=0;
+                    pending_bulk_out<=0; pending_stall_out<=0; end
                 else token_timeout<=token_timeout+1'b1;
             end
             if(awaiting_ack) begin
@@ -86,20 +118,42 @@ module usb_setup_ack(
             case(state)
                 LISTEN: if(packet_valid) begin
                     pending_setup<=0; pending_out<=0; awaiting_ack<=0;
+                    pending_bulk_out<=0; pending_stall_out<=0;
                     if(pid==8'h2d && packet_len==3) begin
                         if(!token_crc_ok) crc_errors<=crc_errors+1'b1;
                         else if(ep0_token) begin
                             pending_setup<=1; token_timeout<=0;
                             desc_ready<=0; status_ready<=0; address_ready<=0;
+                            config_ready<=0; stall_ready<=0;
                         end
-                    end else if(pending_setup && token_timeout<999 &&
+                    end else if(pending_setup && token_timeout<4095 &&
                                 pid==8'hc3 && packet_len==11) begin
                         if(!data_crc_ok) crc_errors<=crc_errors+1'b1;
                         else begin
-                            desc_ready<=device_request;
+                            desc_ready<=device_request || config_desc_request || get_config_request ||
+                                        get_status_device || get_status_interface ||
+                                        get_status_endpoint || get_interface_request;
                             address_ready<=address_request;
                             pending_addr<=packet_data[102:96];
-                            desc_len<=request_len>18 ? 5'd18 : request_len[4:0];
+                            config_ready<=set_config_request || set_interface_request;
+                            pending_config<=set_interface_request ? configured : packet_data[96];
+                            stall_ready<=!(device_request || config_desc_request || get_config_request ||
+                                          get_status_device || get_status_interface || get_status_endpoint ||
+                                          get_interface_request || address_request ||
+                                          set_config_request || set_interface_request);
+                            if(device_request) begin
+                                desc_payload<={112'b0,DEVICE_DESC};
+                                desc_len<=request_len>18 ? 6'd18 : request_len[5:0];
+                            end else if(config_desc_request) begin
+                                desc_payload<=CONFIG_DESC;
+                                desc_len<=request_len>32 ? 6'd32 : request_len[5:0];
+                            end else if(get_config_request) begin
+                                desc_payload<={255'b0,configured}; desc_len<=1;
+                            end else if(get_interface_request) begin
+                                desc_payload<=0; desc_len<=1;
+                            end else begin
+                                desc_payload<={255'b0,get_status_device}; desc_len<=2;
+                            end
                             reply<=REPLY_ACK; state<=TURN; turnaround<=0;
                         end
                     end else if(pid==8'h69 && packet_len==3) begin
@@ -108,12 +162,22 @@ module usb_setup_ack(
                             reply<=REPLY_DESC; state<=TURN; turnaround<=0;
                         end else if(ep0_token && address_ready) begin
                             reply<=REPLY_ADDR; state<=TURN; turnaround<=0;
+                        end else if(ep0_token && config_ready) begin
+                            reply<=REPLY_CONFIG; state<=TURN; turnaround<=0;
+                        end else if(ep0_token && stall_ready) begin
+                            reply<=REPLY_STALL; state<=TURN; turnaround<=0;
+                        end else if(bulk_token) begin
+                            reply<=REPLY_NAK; state<=TURN; turnaround<=0;
                         end
                     end else if(awaiting_ack && ack_timeout<999 && pid==8'hd2 && packet_len==1) begin
                         if(reply==REPLY_ADDR && address_ready) begin
                             device_addr<=pending_addr;
                             address_ready<=0;
                             address_count<=address_count+1'b1;
+                            configured<=0;
+                        end else if(reply==REPLY_CONFIG && config_ready) begin
+                            configured<=pending_config; config_ready<=0;
+                            config_count<=config_count+1'b1;
                         end else if(reply==REPLY_DESC) begin
                             desc_ready<=0; status_ready<=1;
                             host_ack_count<=host_ack_count+1'b1;
@@ -122,11 +186,22 @@ module usb_setup_ack(
                         if(!token_crc_ok) crc_errors<=crc_errors+1'b1;
                         else if(ep0_token && status_ready) begin
                             pending_out<=1; token_timeout<=0;
+                        end else if(ep0_token && stall_ready) begin
+                            pending_stall_out<=1; token_timeout<=0;
+                        end else if(bulk_token) begin
+                            pending_bulk_out<=1; token_timeout<=0;
                         end
-                    end else if(pending_out && token_timeout<999 &&
+                    end else if(pending_out && token_timeout<4095 &&
                                 pid==8'h4b && packet_len==3) begin
                         if(!data_crc_ok) crc_errors<=crc_errors+1'b1;
                         else begin reply<=REPLY_STATUS; state<=TURN; turnaround<=0; end
+                    end else if((pending_bulk_out || pending_stall_out) && token_timeout<4095 &&
+                                (pid==8'hc3 || pid==8'h4b) && packet_len>=3 && packet_len<=67) begin
+                        if(!data_crc_ok) crc_errors<=crc_errors+1'b1;
+                        else begin
+                            reply<=pending_bulk_out ? REPLY_NAK : REPLY_STALL;
+                            state<=TURN; turnaround<=0;
+                        end
                     end
                 end
                 TURN: begin
@@ -134,7 +209,7 @@ module usb_setup_ack(
                     else if(tx_start) begin
                         state<=WAIT_TX;
                         if(reply==REPLY_DESC) desc_count<=desc_count+1'b1;
-                        else if(reply!=REPLY_ADDR) begin
+                        else if(reply==REPLY_ACK || reply==REPLY_STATUS) begin
                             ack_count<=ack_count+1'b1;
                             if(reply==REPLY_STATUS) status_count<=status_count+1'b1;
                         end
@@ -142,7 +217,7 @@ module usb_setup_ack(
                 end
                 WAIT_TX: if(tx_done) begin
                     state<=LISTEN;
-                    if(reply==REPLY_DESC || reply==REPLY_ADDR) begin awaiting_ack<=1; ack_timeout<=0; end
+                    if(reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG) begin awaiting_ack<=1; ack_timeout<=0; end
                 end
                 default: state<=LISTEN;
             endcase
@@ -150,21 +225,21 @@ module usb_setup_ack(
     end
 endmodule
 
-// Generic FS packet serializer (0..18 payload bytes).
+// Generic FS packet serializer (0..32 payload bytes).
 // Payload LSB byte first. CRC16 is accumulated as payload bits are sent.
 // Bit stuffing spans SYNC/PID/data/CRC, including before EOP.
 module usb_fs_tx(
     input clk, input rst_n, input abort_tx, input start,
-    input [7:0] pid, input [143:0] payload,
-    input [4:0] payload_len, input with_crc,
+    input [7:0] pid, input [255:0] payload,
+    input [5:0] payload_len, input with_crc,
     output reg oe, output reg [1:0] symbol, output reg done
 );
     localparam J=2'b10, K=2'b01, SE0=2'b00;
     localparam IDLE=3'd0, BITS=3'd1, EOP0=3'd2, EOP1=3'd3, EOPJ=3'd4;
     reg [2:0] state, ones;
     reg [5:0] phase;
-    reg [159:0] shifter;
-    reg [7:0] bits_left, payload_bits;
+    reg [271:0] shifter;
+    reg [8:0] bits_left, payload_bits;
     reg [4:0] crc_left;
     reg [15:0] crc;
     wire [6:0] next_phase = {1'b0,phase}+7'd12;
@@ -186,7 +261,7 @@ module usb_fs_tx(
                     // First SYNC bit already driven (zero = J to K).
                     shifter<={1'b0,payload,pid,7'h40};
                     payload_bits<={payload_len,3'b000};
-                    bits_left<=8'd15+{payload_len,3'b000};
+                    bits_left<=9'd15+{payload_len,3'b000};
                     crc_left<=with_crc ? 5'd16 : 5'd0;
                     crc<=16'hffff;
                 end
@@ -202,7 +277,7 @@ module usb_fs_tx(
                                 if(bits_left!=0) begin
                                     if(bits_left<=payload_bits)
                                         crc<=(crc[0]^shifter[0]) ? (crc>>1)^16'ha001 : crc>>1;
-                                    shifter<={1'b0,shifter[159:1]};
+                                    shifter<={1'b0,shifter[271:1]};
                                     bits_left<=bits_left-1'b1;
                                 end else begin
                                     crc<=crc>>1; crc_left<=crc_left-1'b1;

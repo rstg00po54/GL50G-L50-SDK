@@ -50,6 +50,8 @@ module usb_reset_test(
     wire [31:0] ack_count, crc_errors, desc_count, host_ack_count, status_count;
     wire [6:0] device_addr;
     wire [31:0] address_count;
+    wire configured;
+    wire [31:0] config_count;
     wire bus_reset = attached && armed && sync2==2'b00 && se0_count==16'd49999;
     reg tx_oe_d1, tx_oe_d2;
     always @(posedge sys_clk or negedge sys_rst_n) begin
@@ -67,7 +69,8 @@ module usb_reset_test(
         .crc_errors(crc_errors), .bus_reset(bus_reset),
         .desc_count(desc_count), .host_ack_count(host_ack_count),
         .status_count(status_count), .device_addr(device_addr),
-        .address_count(address_count)
+        .address_count(address_count), .configured(configured),
+        .config_count(config_count)
     );
     usb_fs_rx rx (
         .clk(sys_clk), .rst_n(sys_rst_n && attached), .line(sync2),
@@ -137,15 +140,16 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 434 clocks per bit.
     // All fields are hexadecimal. A packet line has 59 characters.
-    localparam STATUS_N = 195;
+    localparam STATUS_N = 218;
     localparam RX_N = 59;
     localparam BOOT_N = 40;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
-    wire [361:0] status_now = {attached,sync2,resets,edges,sync_hits,
+    wire [394:0] status_now = {attached,sync2,resets,edges,sync_hits,
                                bad_packets,dropped,ack_count,crc_errors,
-                               desc_count,host_ack_count,status_count,device_addr,address_count};
-    reg [361:0] status_last;
+                               desc_count,host_ack_count,status_count,device_addr,address_count,
+                               configured,config_count};
+    reg [394:0] status_last;
     reg status_reported;
     reg [N*8-1:0] message;
     reg [7:0] remaining;
@@ -165,7 +169,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.5 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.6 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
@@ -174,7 +178,7 @@ module usb_reset_test(
                     if (!status_reported || status_now != status_last) begin
                     status_last <= status_now;
                     status_reported <= 1;
-                    message <= {"V05 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V06 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
@@ -188,7 +192,9 @@ module usb_reset_test(
                                 " HOSTACK=", hex32(host_ack_count),
                                 " STATUS=", hex32(status_count),
                                 " ADDR=", hex8({1'b0,device_addr}),
-                                " SETADDR=", hex32(address_count), 8'h0d,8'h0a};
+                                " SETADDR=", hex32(address_count),
+                                " CFG=", hex8({7'b0,configured}),
+                                " SETCFG=", hex32(config_count), 8'h0d,8'h0a};
                     remaining <= STATUS_N;
                     sending <= 1;
                     end
