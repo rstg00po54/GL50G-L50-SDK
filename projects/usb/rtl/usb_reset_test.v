@@ -142,7 +142,7 @@ module usb_reset_test(
     // All fields are hexadecimal. A packet line has 59 characters.
     localparam STATUS_N = 218;
     localparam RX_N = 59;
-    localparam BOOT_N = 42;
+    localparam BOOT_N = 40;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
     // SOF traffic changes EDGE/SYNC continuously even when idle.
@@ -172,7 +172,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.6.1 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.7 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
@@ -181,7 +181,7 @@ module usb_reset_test(
                     if (!status_reported || status_now != status_last) begin
                     status_last <= status_now;
                     status_reported <= 1;
-                    message <= {"V06 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V07 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),

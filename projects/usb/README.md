@@ -65,10 +65,10 @@ If attach fails, check A3 output/high-Z inference in PDS and use reset.
 ## Logs
 
 ```
-V06 ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000 DESC=00000000 HOSTACK=00000000 STATUS=00000000 ADDR=00 SETADDR=00000000 CFG=00 SETCFG=00000000
+V07 ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000 DESC=00000000 HOSTACK=00000000 STATUS=00000000 ADDR=00 SETADDR=00000000 CFG=00 SETCFG=00000000
 RX LEN=03 2D 00 10 -- -- -- -- -- -- -- -- -- -- -- -- --
 ```
-V06 identifies the configuration build. ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
+V07 identifies the WinUSB descriptor build. ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
 All numeric fields hex. SYNC counts recognized sync fields, BAD counts
 post-SYNC framing/stuff/PID failures, DROP counts FIFO overflow.
 RX LEN counts bytes after SYNC, including PID and any CRC bytes
@@ -126,7 +126,7 @@ vvp /tmp/usb_ep0_tb
 ```
 
 At FPGA program startup or system reset, UART emits one standalone
-`========== USB V0.6.1 START ==========` banner before status or packet logs.
+`========== USB V0.7 START ==========` banner before status or packet logs.
 A USB bus reset does not repeat the banner. The normal change-only status
 reporting is unchanged.
 
@@ -152,3 +152,18 @@ vvp /tmp/usb_config_tb
 V0.6 hardware logs show successful configuration descriptor reads (9 and
 32 bytes) and their status stages. No SET_CONFIGURATION observed yet.
 V0.6.1 changes only UART reporting; no protocol behavior changed.
+
+### V0.7 Windows automatic binding experiment
+
+USB bcdUSB 2.10, bcdDevice 1.01, VID/PID unchanged. BOS (33 bytes)
+advertises MS OS 2.0 descriptor set (46 bytes), vendor request C0 21,
+wValue=0, wIndex=7, compatible ID WINUSB. Standard language, manufacturer
+and product strings are also returned. No custom interface GUID property
+yet; application discovery and Bulk backend are later work. Windows may
+cache prior device information; verify actual binding and CFG=01 before
+proceeding. V0.7 not yet simulated or hardware tested.
+
+```sh
+iverilog -g2012 -s usb_winusb_tb -o /tmp/usb_winusb_tb rtl/usb_setup_ack.v sim/usb_winusb_tb.v
+vvp /tmp/usb_winusb_tb
+```
