@@ -34,3 +34,13 @@ define_attribute {p:usb_dm} {PAP_IO_LOC} {B4}
 define_attribute {p:usb_dm} {PAP_IO_VCCIO} {3.3}
 define_attribute {p:usb_dm} {PAP_IO_STANDARD} {LVCMOS33}
 define_attribute {p:usb_dm} {PAP_IO_NONE} {TRUE}
+
+# External 1.5 kOhm USB pull-up supply/enable: J14 pin 21, A3.
+# No internal pull-up/down. Output is high or high-Z, never actively low.
+define_attribute {p:usb_pullup} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:usb_pullup} {PAP_IO_LOC} {A3}
+define_attribute {p:usb_pullup} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:usb_pullup} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:usb_pullup} {PAP_IO_DRIVE} {8}
+define_attribute {p:usb_pullup} {PAP_IO_NONE} {TRUE}
+define_attribute {p:usb_pullup} {PAP_IO_SLEW} {SLOW}

@@ -2,8 +2,16 @@
 module usb_reset_test(
     input sys_clk, input sys_rst_n,
     input usb_dp, input usb_dm,
-    output reg uart_txd, output led
+    output reg uart_txd, output led,
+    output wire usb_pullup
 );
+    // Board-side 1.5 kOhm pull-up is supplied by A3, not by VCCO.
+    // Keep D+ detached for one second after configuration/reset.
+    wire attached;
+    usb_attach attach_ctrl (
+        .clk(sys_clk), .rst_n(sys_rst_n),
+        .attached(attached), .pullup(usb_pullup)
+    );
     reg [1:0] sync1, sync2, previous;
     reg [31:0] edges, resets;
     reg [15:0] se0_count;
@@ -19,8 +27,9 @@ module usb_reset_test(
             sync2 <= sync1;
             previous <= sync2;
             if (sync2 != previous) edges <= edges + 1'b1;
-            if (sync2 == 2'b10) armed <= 1'b1;
-            if (sync2 != 2'b00) se0_count <= 0;
+            if (!attached) armed <= 0;
+            else if (sync2 == 2'b10) armed <= 1'b1;
+            if (!attached || sync2 != 2'b00) se0_count <= 0;
             else if (armed) begin
                 if (se0_count == 16'd49999) begin
                     resets <= resets + 1'b1;
@@ -36,7 +45,7 @@ module usb_reset_test(
     wire [127:0] packet_data;
     wire [31:0] sync_hits, bad_packets;
     usb_fs_rx rx (
-        .clk(sys_clk), .rst_n(sys_rst_n), .line(sync2),
+        .clk(sys_clk), .rst_n(sys_rst_n && attached), .line(sync2),
         .packet_valid(packet_valid), .packet_len(packet_len),
         .packet_data(packet_data), .sync_hits(sync_hits),
         .bad_packets(bad_packets)
@@ -102,7 +111,7 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 434 clocks per bit.
     // All fields are hexadecimal. A packet line has 59 characters.
-    localparam STATUS_N = 81;
+    localparam STATUS_N = 90;
     localparam RX_N = 59;
     localparam N = STATUS_N;
     reg [N*8-1:0] message;
@@ -121,7 +130,8 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (status_due) begin
                     interval <= 0;
-                    message <= {"DP=", (sync2[1] ? 8'h31 : 8'h30),
+                    message <= {"ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                                "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
                                 " EDGE=", hex32(edges),
@@ -269,6 +279,30 @@ module usb_fs_rx(
                 end
                 default: state <= WAIT_J;
             endcase
+        end
+    end
+endmodule
+
+// Deliberate software-controlled connect/disconnect (bench-only).
+// The high-Z state removes the external pull-up. It must never be tied
+// directly to VCCO or D+ without the 1.5 kOhm series pull-up resistor.
+module usb_attach #(
+    parameter integer ATTACH_CYCLES = 50000000
+)(
+    input wire clk, input wire rst_n,
+    output reg attached = 1'b0,
+    output wire pullup
+);
+    reg [25:0] delay_count = 26'd0;
+    assign pullup = (rst_n && attached) ? 1'b1 : 1'bz;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            delay_count <= 0;
+            attached <= 0;
+        end else if (!attached) begin
+            if (delay_count == ATTACH_CYCLES - 1)
+                attached <= 1;
+            else delay_count <= delay_count + 1'b1;
         end
     end
 endmodule
