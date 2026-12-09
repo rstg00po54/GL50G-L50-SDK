@@ -11,7 +11,8 @@ module usb_setup_ack(
     output reg [6:0] device_addr,
     output reg [31:0] address_count,
     output reg configured,
-    output reg [31:0] config_count
+    output reg [31:0] config_count,
+    output wire setup_log_valid
 );
     localparam J=2'b10;
     localparam LISTEN=2'd0, TURN=2'd1, WAIT_TX=2'd2;
@@ -87,6 +88,10 @@ module usb_setup_ack(
     wire set_interface_request = packet_data[119:56]==64'h010b000000000000 && configured;
     wire bulk_token = packet_len==3 && token_word[10:7]==1 &&
                       token_word[6:0]==device_addr && configured;
+    // Accepted SETUP payload event, independent of UART availability.
+    assign setup_log_valid = rst_n && !bus_reset && state==LISTEN &&
+                             packet_valid && pending_setup && token_timeout<4095 &&
+                             pid==8'hc3 && packet_len==11 && data_crc_ok;
     wire tx_start = state==TURN && turnaround==7 && line==J && !bus_reset;
     wire tx_done;
     usb_fs_tx tx (

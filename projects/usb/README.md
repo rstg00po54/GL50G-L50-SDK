@@ -167,3 +167,11 @@ proceeding. V0.7 not yet simulated or hardware tested.
 iverilog -g2012 -s usb_winusb_tb -o /tmp/usb_winusb_tb rtl/usb_setup_ack.v sim/usb_winusb_tb.v
 vvp /tmp/usb_winusb_tb
 ```
+
+### V0.7.1 control request trace
+
+Only CRC-valid SETUP requests accepted by EP0 are logged, as eight raw
+payload bytes in wire order (SETUP xx xx xx xx xx xx xx xx). A 64-entry
+FIFO buffers requests; DROP now counts dropped SETUP log records, not
+USB packets. The status line retains all existing counters and change-only
+triggering. No descriptor, PHY, or protocol behavior changed.

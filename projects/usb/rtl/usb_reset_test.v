@@ -52,6 +52,7 @@ module usb_reset_test(
     wire [31:0] address_count;
     wire configured;
     wire [31:0] config_count;
+    wire setup_log_valid;
     wire bus_reset = attached && armed && sync2==2'b00 && se0_count==16'd49999;
     reg tx_oe_d1, tx_oe_d2;
     always @(posedge sys_clk or negedge sys_rst_n) begin
@@ -70,7 +71,7 @@ module usb_reset_test(
         .desc_count(desc_count), .host_ack_count(host_ack_count),
         .status_count(status_count), .device_addr(device_addr),
         .address_count(address_count), .configured(configured),
-        .config_count(config_count)
+        .config_count(config_count), .setup_log_valid(setup_log_valid)
     );
     usb_fs_rx rx (
         .clk(sys_clk), .rst_n(sys_rst_n && attached), .line(sync2),
@@ -79,26 +80,26 @@ module usb_reset_test(
         .bad_packets(bad_packets), .data_crc_ok(data_crc_ok), .mute(rx_mute)
     );
 
-    // Sixteen packet snapshots bridge the much slower UART. SOF is
-    // filtered in the receiver. A full FIFO drops new packets explicitly.
-    reg [135:0] fifo [0:15];
-    reg [3:0] wr_ptr, rd_ptr;
-    reg [4:0] used;
+    // Log only accepted eight-byte EP0 SETUP payloads. No token/ACK spam.
+    // 64-entry FIFO; logging cannot backpressure the USB state machine.
+    reg [63:0] fifo [0:63];
+    reg [5:0] wr_ptr, rd_ptr;
+    reg [6:0] used;
     reg [31:0] dropped;
     reg [25:0] interval;
     reg sending;
     reg boot_pending;
     wire status_due = interval == 26'd24999999;
     wire pop = !sending && !boot_pending && !status_due && used != 0;
-    wire push = packet_valid && ((used < 16) || pop);
-    wire [135:0] head = fifo[rd_ptr];
+    wire push = setup_log_valid && ((used < 64) || pop);
+    wire [63:0] head = fifo[rd_ptr];
 
     always @(posedge sys_clk or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
             wr_ptr <= 0; rd_ptr <= 0; used <= 0; dropped <= 0;
         end else begin
             if (push) begin
-                fifo[wr_ptr] <= {packet_len,packet_data};
+                fifo[wr_ptr] <= packet_data[119:56];
                 wr_ptr <= wr_ptr + 1'b1;
             end
             if (pop) rd_ptr <= rd_ptr + 1'b1;
@@ -107,7 +108,7 @@ module usb_reset_test(
                 2'b01: used <= used - 1'b1;
                 default: ;
             endcase
-            if (packet_valid && !push) dropped <= dropped + 1'b1;
+            if (setup_log_valid && !push) dropped <= dropped + 1'b1;
         end
     end
 
@@ -127,22 +128,20 @@ module usb_reset_test(
                 hex32[63-i*8 -: 8] = hexchar(n[31-i*4 -: 4]);
         end
     endfunction
-    function [383:0] packet_hex;
-        input [7:0] len;
-        input [127:0] data;
+    function [191:0] setup_hex;
+        input [63:0] data;
         integer i;
         begin
-            for (i=0; i<16; i=i+1)
-                packet_hex[383-i*24 -: 24] =
-                    i < len ? {8'h20,hex8(data[127-i*8 -: 8])} : " --";
+            for(i=0;i<8;i=i+1)
+                setup_hex[191-i*24 -:24]={8'h20,hex8(data[63-i*8 -:8])};
         end
     endfunction
 
     // ASCII output, 115200 8N1, 434 clocks per bit.
-    // All fields are hexadecimal. A packet line has 59 characters.
+    // All fields are hexadecimal. A SETUP line has 31 characters.
     localparam STATUS_N = 218;
-    localparam RX_N = 59;
-    localparam BOOT_N = 40;
+    localparam RX_N = 31;
+    localparam BOOT_N = 42;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
     // SOF traffic changes EDGE/SYNC continuously even when idle.
@@ -172,7 +171,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.7 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.7.1 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
@@ -202,8 +201,7 @@ module usb_reset_test(
                     sending <= 1;
                     end
                 end else if (pop) begin
-                    message <= {"RX LEN=",hex8(head[135:128]),
-                                packet_hex(head[135:128],head[127:0]),
+                    message <= {"SETUP",setup_hex(head),
                                 8'h0d,8'h0a,{((N-RX_N)*8){1'b0}}};
                     remaining <= RX_N;
                     sending <= 1;

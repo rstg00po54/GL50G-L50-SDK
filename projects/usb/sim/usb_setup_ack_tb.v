@@ -6,9 +6,10 @@ reg [7:0] len=0;
 reg [127:0] data=0;
 wire [6:0] addr; wire [31:0] ac;
 wire configured; wire [31:0] config_count;
+wire setup_log_valid;
 wire oe; wire [1:0] tx; wire [31:0] a,e,d,h,s;
 always #10 clk=~clk;
-usb_setup_ack dut(clk,rst_n,line,valid,len,data,crc_ok,oe,tx,a,e,1'b0,d,h,s,addr,ac,configured,config_count);
+usb_setup_ack dut(clk,rst_n,line,valid,len,data,crc_ok,oe,tx,a,e,1'b0,d,h,s,addr,ac,configured,config_count,setup_log_valid);
 task packet;
 input [7:0] l; input [127:0] d; input good;
 begin
