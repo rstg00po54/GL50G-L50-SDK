@@ -59,17 +59,32 @@ initial begin
  if(bo!=1 || !dut.bulk_full || dut.bulk_len!=64) $fatal(1,"bulk OUT");
  bulk_tok(8'he1); packet(67,{8'hc3,120'b0},1); sent;
  if(bo!=1 || bd!=1) $fatal(1,"duplicate OUT");
- bulk_tok(8'he1); packet(4,{8'h4b,120'b0},1); sent;
- if(bo!=1) $fatal(1,"full mailbox accepted packet");
+ // First IN reaches host but its ACK is lost. Head remains immutable.
  bulk_tok(8'h69); sent;
  if(bi!=0 || !dut.bulk_full || dut.bulk_in_toggle) $fatal(1,"premature IN commit");
- bulk_tok(8'h69); sent; packet(1,{8'hd2,120'b0},0);
- if(bi!=1 || dut.bulk_full || !dut.bulk_in_toggle) $fatal(1,"bulk IN ACK");
+ repeat(200) @(negedge clk);
  rx_payload=512'h12;
  bulk_tok(8'he1); packet(4,{8'h4b,120'b0},1); sent;
- if(bo!=2 || dut.bulk_len!=1 || dut.bulk_buffer!=512'h12) $fatal(1,"short OUT");
- bulk_tok(8'h69); sent; packet(1,{8'hd2,120'b0},0);
- if(bi!=2 || dut.bulk_in_toggle) $fatal(1,"short IN");
+ if(bo!=2 || !dut.bulk_tail_full || dut.bulk_buffer!={64{8'ha5}}) $fatal(1,"second OUT or head overwritten");
+ // Duplicate OUT with queue full is ACKed without enqueue.
+ bulk_tok(8'he1); packet(4,{8'h4b,120'b0},1); sent;
+ if(bo!=2 || bd!=2) $fatal(1,"duplicate tail OUT");
+ // Third distinct OUT is NAKed, no toggle or payload change.
+ rx_payload=512'h34;
+ bulk_tok(8'he1); packet(4,{8'hc3,120'b0},1); sent;
+ if(bo!=2 || dut.bulk_out_toggle || dut.bulk_tail_buffer!=512'h12) $fatal(1,"queue overflow");
+ // Next host IN first gets old DATA0, then ACK promotes tail.
+ bulk_tok(8'h69); sent;
+ if(bi!=0 || dut.bulk_in_toggle || dut.bulk_buffer!={64{8'ha5}}) $fatal(1,"retry changed head");
+ packet(1,{8'hd2,120'b0},0); repeat(4) @(negedge clk);
+ if(bi!=1 || !dut.bulk_full || dut.bulk_tail_full || !dut.bulk_in_toggle || dut.bulk_buffer!=512'h12 || dut.bulk_len!=1) $fatal(1,"tail promotion");
+ bulk_tok(8'h69); sent; packet(1,{8'hd2,120'b0},0); repeat(4) @(negedge clk);
+ if(bi!=2 || dut.bulk_full || dut.bulk_in_toggle) $fatal(1,"second IN");
+ // Space available again after both ACKs.
+ bulk_tok(8'he1); packet(4,{8'hc3,120'b0},1); sent;
+ if(bo!=3 || !dut.bulk_full || dut.bulk_buffer!=512'h34) $fatal(1,"refill");
+ bulk_tok(8'h69); sent; packet(1,{8'hd2,120'b0},0); repeat(4) @(negedge clk);
+ if(bi!=3 || dut.bulk_full || !dut.bulk_in_toggle) $fatal(1,"refill IN");
  bus_reset=1; @(negedge clk); bus_reset=0;
  if(configured || addr!=0 || config_count!=1) $fatal(1,"bus reset failed");
  $display("PASS"); $finish;
