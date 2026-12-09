@@ -175,3 +175,15 @@ payload bytes in wire order (SETUP xx xx xx xx xx xx xx xx). A 64-entry
 FIFO buffers requests; DROP now counts dropped SETUP log records, not
 USB packets. The status line retains all existing counters and change-only
 triggering. No descriptor, PHY, or protocol behavior changed.
+
+### V0.7.2 device-level WinUSB and multi-packet EP0
+
+V0.7.1 hardware logs confirm Windows requests BOS and MS OS 2.0, but
+configuration is not selected yet. V0.7.2 replaces the function subset
+with a device-level WINUSB compatible ID and DeviceInterfaceGUIDs
+(REG_MULTI_SZ, {8D372D73-41DF-4B81-B62D-972E3C9B0771}). BOS advertises 162 bytes;
+EP0 sends 64/64/34 bytes, DATA1/DATA0/DATA1, advances only after ACK.
+MSOK counts complete MS OS descriptor data stages acknowledged by host.
+bcdDevice=1.02; VID/PID unchanged. No new PHY or Bulk backend. New
+RTL not yet compiled or simulated. Check Windows compatible IDs for
+USB\\MS_COMP_WINUSB and driver service WinUSB if CFG remains zero.

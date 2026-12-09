@@ -12,7 +12,8 @@ module usb_setup_ack(
     output reg [31:0] address_count,
     output reg configured,
     output reg [31:0] config_count,
-    output wire setup_log_valid
+    output wire setup_log_valid,
+    output reg [31:0] ms_ack_count
 );
     localparam J=2'b10;
     localparam LISTEN=2'd0, TURN=2'd1, WAIT_TX=2'd2;
@@ -24,21 +25,27 @@ module usb_setup_ack(
     reg [11:0] token_timeout;
     reg [9:0] ack_timeout;
     reg [3:0] turnaround;
-    reg [5:0] desc_len;
-    reg [383:0] desc_payload;
+    // EP0 control read: advance only after host ACK.
+    reg [7:0] desc_remaining;
+    wire [6:0] desc_len = desc_remaining>64 ? 7'd64 : desc_remaining[6:0];
+    reg [511:0] desc_payload;
+    reg desc_toggle, ms_read, ms_full;
+    reg [1:0] ms_chunk;
     reg config_ready, pending_config, stall_ready, pending_bulk_out, pending_stall_out;
     reg [6:0] pending_addr;
     reg address_ready;
-    // USB 2.10 advertises BOS support; bcdDevice 1.01 avoids old OS descriptor cache.
+    // USB 2.10 advertises BOS support; bcdDevice 1.02 avoids old OS descriptor cache.
     // VID/PID retained for local bench use. iManufacturer=1, iProduct=2.
-    localparam [143:0] DEVICE_DESC = 144'h010002010101000112094000000002100112;
+    localparam [143:0] DEVICE_DESC = 144'h010002010102000112094000000002100112;
     // Configuration + interface + Bulk OUT 01 + Bulk IN 81 (32 bytes).
     // Board is self-powered; no VBUS current drawn. No strings.
     localparam [255:0] CONFIG_DESC = 256'h0000400281050700004002010507000000ff020000040900c000010100200209;
-    // Microsoft OS 2.0 platform capability and minimal WINUSB compatible ID set.
-    // All descriptors are byte zero at LSB; each fits in one EP0 packet.
-    localparam [383:0] BOS_DESC = 384'h0000000000000000000000000000000021002e060300009f8a649e9d65d29c4cc74589d8dd60df0005101c0100210f05;
-    localparam [383:0] MS_OS_DESC = 384'h0000000000000000000000004253554e495700030014001c0000000200080024000000010008002e060300000000000a;
+    // Single-function device: device-level compatible ID and REG_MULTI_SZ
+    // DeviceInterfaceGUIDs. 162 bytes, delivered in 64/64/34 byte packets.
+    localparam [383:0] BOS_DESC = 384'h000000000000000000000000000000002100a2060300009f8a649e9d65d29c4cc74589d8dd60df0005101c0100210f05;
+    localparam [511:0] MS_OS_0 = 512'h00610066007200650074006e0049006500630069007600650044002a000700040084000000000000000000004253554e49570003001400a2060300000000000a;
+    localparam [511:0] MS_OS_1 = 512'h003200360042002d0031003800420034002d0046004400310034002d00330037004400320037003300440038007b005000000073004400490055004700650063;
+    localparam [511:0] MS_OS_2 = 512'h00000000000000000000000000000000000000000000000000000000000000000000007d003100370037003000420039004300330045003200370039002d0044;
     localparam [383:0] LANG_DESC = 384'h04090304;
     localparam [383:0] MFR_DESC = 384'h00000000000000000000000000000000000000000000000000000000000000620061004c002000410047005000460312;
     localparam [383:0] PRODUCT_DESC = 384'h00000000000000000000000000000000000000000000000000000042005300550020004700300035004c004700500316;
@@ -97,9 +104,10 @@ module usb_setup_ack(
     usb_fs_tx tx (
         .clk(clk), .rst_n(rst_n), .abort_tx(bus_reset), .start(tx_start),
         .pid(reply==REPLY_STALL ? 8'h1e : reply==REPLY_NAK ? 8'h5a :
-             (reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG) ? 8'h4b : 8'hd2),
+             reply==REPLY_DESC ? (desc_toggle ? 8'h4b : 8'hc3) :
+             (reply==REPLY_ADDR || reply==REPLY_CONFIG) ? 8'h4b : 8'hd2),
         .payload(desc_payload),
-        .payload_len(reply==REPLY_DESC ? desc_len : 6'd0),
+        .payload_len(reply==REPLY_DESC ? desc_len : 7'd0),
         .with_crc(reply==REPLY_DESC || reply==REPLY_ADDR || reply==REPLY_CONFIG),
         .oe(tx_oe), .symbol(tx_line), .done(tx_done)
     );
@@ -108,8 +116,9 @@ module usb_setup_ack(
             state<=LISTEN; reply<=REPLY_ACK; turnaround<=0;
             pending_setup<=0; pending_out<=0; desc_ready<=0;
             status_ready<=0; awaiting_ack<=0;
-            token_timeout<=0; ack_timeout<=0; desc_len<=0;
-            ack_count<=0; crc_errors<=0; desc_count<=0;
+            token_timeout<=0; ack_timeout<=0; desc_remaining<=0;
+            desc_toggle<=1; ms_read<=0; ms_full<=0; ms_chunk<=0;
+            ack_count<=0; crc_errors<=0; desc_count<=0; ms_ack_count<=0;
             host_ack_count<=0; status_count<=0;
             device_addr<=0; pending_addr<=0; address_ready<=0; address_count<=0;
             configured<=0; config_count<=0; config_ready<=0; pending_config<=0;
@@ -118,7 +127,8 @@ module usb_setup_ack(
             state<=LISTEN; reply<=REPLY_ACK; turnaround<=0;
             pending_setup<=0; pending_out<=0; desc_ready<=0;
             status_ready<=0; awaiting_ack<=0;
-            token_timeout<=0; ack_timeout<=0; desc_len<=0;
+            token_timeout<=0; ack_timeout<=0; desc_remaining<=0;
+            desc_toggle<=1; ms_read<=0; ms_full<=0; ms_chunk<=0;
             device_addr<=0; pending_addr<=0; address_ready<=0;
             configured<=0; config_ready<=0; pending_config<=0;
             stall_ready<=0; pending_bulk_out<=0; pending_stall_out<=0; desc_payload<=0;
@@ -142,11 +152,14 @@ module usb_setup_ack(
                             pending_setup<=1; token_timeout<=0;
                             desc_ready<=0; status_ready<=0; address_ready<=0;
                             config_ready<=0; stall_ready<=0;
+                            desc_toggle<=1; ms_read<=0; ms_full<=0; ms_chunk<=0;
                         end
                     end else if(pending_setup && token_timeout<4095 &&
                                 pid==8'hc3 && packet_len==11) begin
                         if(!data_crc_ok) crc_errors<=crc_errors+1'b1;
                         else begin
+                            ms_read<=ms_os_request;
+                            ms_full<=ms_os_request && request_len>=162;
                             desc_ready<=device_request || config_desc_request || extra_desc_request || get_config_request ||
                                         get_status_device || get_status_interface ||
                                         get_status_endpoint || get_interface_request;
@@ -159,32 +172,32 @@ module usb_setup_ack(
                                           get_interface_request || address_request ||
                                           set_config_request || set_interface_request);
                             if(device_request) begin
-                                desc_payload<={240'b0,DEVICE_DESC};
-                                desc_len<=request_len>18 ? 6'd18 : request_len[5:0];
+                                desc_payload<={368'b0,DEVICE_DESC};
+                                desc_remaining<=request_len>18 ? 6'd18 : request_len[5:0];
                             end else if(config_desc_request) begin
                                 desc_payload<=CONFIG_DESC;
-                                desc_len<=request_len>32 ? 6'd32 : request_len[5:0];
+                                desc_remaining<=request_len>32 ? 6'd32 : request_len[5:0];
                             end else if(bos_request) begin
                                 desc_payload<=BOS_DESC;
-                                desc_len<=request_len>33 ? 6'd33 : request_len[5:0];
+                                desc_remaining<=request_len>33 ? 6'd33 : request_len[5:0];
                             end else if(ms_os_request) begin
-                                desc_payload<=MS_OS_DESC;
-                                desc_len<=request_len>46 ? 6'd46 : request_len[5:0];
+                                desc_payload<=MS_OS_0;
+                                desc_remaining<=request_len>162 ? 8'd162 : request_len[7:0];
                             end else if(lang_request) begin
                                 desc_payload<=LANG_DESC;
-                                desc_len<=request_len>4 ? 6'd4 : request_len[5:0];
+                                desc_remaining<=request_len>4 ? 6'd4 : request_len[5:0];
                             end else if(mfr_request) begin
                                 desc_payload<=MFR_DESC;
-                                desc_len<=request_len>18 ? 6'd18 : request_len[5:0];
+                                desc_remaining<=request_len>18 ? 6'd18 : request_len[5:0];
                             end else if(product_request) begin
                                 desc_payload<=PRODUCT_DESC;
-                                desc_len<=request_len>22 ? 6'd22 : request_len[5:0];
+                                desc_remaining<=request_len>22 ? 6'd22 : request_len[5:0];
                             end else if(get_config_request) begin
-                                desc_payload<={383'b0,configured}; desc_len<=1;
+                                desc_payload<={511'b0,configured}; desc_remaining<=1;
                             end else if(get_interface_request) begin
-                                desc_payload<=0; desc_len<=1;
+                                desc_payload<=0; desc_remaining<=1;
                             end else begin
-                                desc_payload<={383'b0,get_status_device}; desc_len<=2;
+                                desc_payload<={511'b0,get_status_device}; desc_remaining<=2;
                             end
                             reply<=REPLY_ACK; state<=TURN; turnaround<=0;
                         end
@@ -211,8 +224,17 @@ module usb_setup_ack(
                             configured<=pending_config; config_ready<=0;
                             config_count<=config_count+1'b1;
                         end else if(reply==REPLY_DESC) begin
-                            desc_ready<=0; status_ready<=1;
                             host_ack_count<=host_ack_count+1'b1;
+                            if(desc_remaining>64) begin
+                                desc_remaining<=desc_remaining-8'd64;
+                                desc_toggle<=~desc_toggle;
+                                ms_chunk<=ms_chunk+1'b1;
+                                desc_payload<=ms_chunk==0 ? MS_OS_1 : MS_OS_2;
+                            end else begin
+                                desc_remaining<=0;
+                                desc_ready<=0; status_ready<=1;
+                                if(ms_read && ms_full) ms_ack_count<=ms_ack_count+1'b1;
+                            end
                         end
                     end else if(pid==8'he1 && packet_len==3) begin
                         if(!token_crc_ok) crc_errors<=crc_errors+1'b1;
@@ -257,21 +279,21 @@ module usb_setup_ack(
     end
 endmodule
 
-// Generic FS packet serializer (0..48 payload bytes).
+// Generic FS packet serializer (0..64 payload bytes).
 // Payload LSB byte first. CRC16 is accumulated as payload bits are sent.
 // Bit stuffing spans SYNC/PID/data/CRC, including before EOP.
 module usb_fs_tx(
     input clk, input rst_n, input abort_tx, input start,
-    input [7:0] pid, input [383:0] payload,
-    input [5:0] payload_len, input with_crc,
+    input [7:0] pid, input [511:0] payload,
+    input [6:0] payload_len, input with_crc,
     output reg oe, output reg [1:0] symbol, output reg done
 );
     localparam J=2'b10, K=2'b01, SE0=2'b00;
     localparam IDLE=3'd0, BITS=3'd1, EOP0=3'd2, EOP1=3'd3, EOPJ=3'd4;
     reg [2:0] state, ones;
     reg [5:0] phase;
-    reg [399:0] shifter;
-    reg [8:0] bits_left, payload_bits;
+    reg [527:0] shifter;
+    reg [9:0] bits_left, payload_bits;
     reg [4:0] crc_left;
     reg [15:0] crc;
     wire [6:0] next_phase = {1'b0,phase}+7'd12;
@@ -293,7 +315,7 @@ module usb_fs_tx(
                     // First SYNC bit already driven (zero = J to K).
                     shifter<={1'b0,payload,pid,7'h40};
                     payload_bits<={payload_len,3'b000};
-                    bits_left<=9'd15+{payload_len,3'b000};
+                    bits_left<=10'd15+{payload_len,3'b000};
                     crc_left<=with_crc ? 5'd16 : 5'd0;
                     crc<=16'hffff;
                 end
@@ -309,7 +331,7 @@ module usb_fs_tx(
                                 if(bits_left!=0) begin
                                     if(bits_left<=payload_bits)
                                         crc<=(crc[0]^shifter[0]) ? (crc>>1)^16'ha001 : crc>>1;
-                                    shifter<={1'b0,shifter[399:1]};
+                                    shifter<={1'b0,shifter[527:1]};
                                     bits_left<=bits_left-1'b1;
                                 end else begin
                                     crc<=crc>>1; crc_left<=crc_left-1'b1;

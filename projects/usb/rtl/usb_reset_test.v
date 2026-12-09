@@ -53,6 +53,7 @@ module usb_reset_test(
     wire configured;
     wire [31:0] config_count;
     wire setup_log_valid;
+    wire [31:0] ms_ack_count;
     wire bus_reset = attached && armed && sync2==2'b00 && se0_count==16'd49999;
     reg tx_oe_d1, tx_oe_d2;
     always @(posedge sys_clk or negedge sys_rst_n) begin
@@ -71,7 +72,7 @@ module usb_reset_test(
         .desc_count(desc_count), .host_ack_count(host_ack_count),
         .status_count(status_count), .device_addr(device_addr),
         .address_count(address_count), .configured(configured),
-        .config_count(config_count), .setup_log_valid(setup_log_valid)
+        .config_count(config_count), .setup_log_valid(setup_log_valid), .ms_ack_count(ms_ack_count)
     );
     usb_fs_rx rx (
         .clk(sys_clk), .rst_n(sys_rst_n && attached), .line(sync2),
@@ -139,7 +140,7 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 434 clocks per bit.
     // All fields are hexadecimal. A SETUP line has 31 characters.
-    localparam STATUS_N = 218;
+    localparam STATUS_N = 233;
     localparam RX_N = 31;
     localparam BOOT_N = 42;
     localparam N = STATUS_N;
@@ -148,10 +149,10 @@ module usb_reset_test(
     // Do not trigger logs on raw bus levels or physical activity counters.
     // BAD is also sampled for diagnostics only (including malformed SOF).
     // Keep protocol milestones, CRC errors and log FIFO overflow as triggers.
-    wire [296:0] status_now = {attached,resets,dropped,ack_count,crc_errors,
+    wire [328:0] status_now = {attached,resets,dropped,ack_count,crc_errors,
                               desc_count,host_ack_count,status_count,device_addr,
-                              address_count,configured,config_count};
-    reg [296:0] status_last;
+                              address_count,configured,config_count,ms_ack_count};
+    reg [328:0] status_last;
     reg status_reported;
     reg [N*8-1:0] message;
     reg [7:0] remaining;
@@ -171,7 +172,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.7.1 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.7.2 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
@@ -180,7 +181,7 @@ module usb_reset_test(
                     if (!status_reported || status_now != status_last) begin
                     status_last <= status_now;
                     status_reported <= 1;
-                    message <= {"V07 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V072 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
@@ -196,7 +197,8 @@ module usb_reset_test(
                                 " ADDR=", hex8({1'b0,device_addr}),
                                 " SETADDR=", hex32(address_count),
                                 " CFG=", hex8({7'b0,configured}),
-                                " SETCFG=", hex32(config_count), 8'h0d,8'h0a};
+                                " SETCFG=", hex32(config_count),
+                                " MSOK=", hex32(ms_ack_count), 8'h0d,8'h0a};
                     remaining <= STATUS_N;
                     sending <= 1;
                     end
