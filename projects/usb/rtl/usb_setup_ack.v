@@ -1,4 +1,4 @@
-// Address-zero EP0 bring-up: GET_DESCRIPTOR(Device) and status OUT.
+// EP0 bring-up: GET_DESCRIPTOR(Device), status OUT and SET_ADDRESS.
 // Keep the proven 50 MHz turnaround; do not advance on unacknowledged IN.
 module usb_setup_ack(
     input clk, input rst_n, input [1:0] line,
@@ -7,16 +7,20 @@ module usb_setup_ack(
     output wire tx_oe, output wire [1:0] tx_line,
     output reg [31:0] ack_count, output reg [31:0] crc_errors,
     input bus_reset,
-    output reg [31:0] desc_count, host_ack_count, status_count
+    output reg [31:0] desc_count, host_ack_count, status_count,
+    output reg [6:0] device_addr,
+    output reg [31:0] address_count
 );
     localparam J=2'b10;
     localparam LISTEN=2'd0, TURN=2'd1, WAIT_TX=2'd2;
-    localparam REPLY_ACK=2'd0, REPLY_DESC=2'd1, REPLY_STATUS=2'd2;
+    localparam REPLY_ACK=2'd0, REPLY_DESC=2'd1, REPLY_STATUS=2'd2, REPLY_ADDR=2'd3;
     reg [1:0] state, reply;
     reg pending_setup, pending_out, desc_ready, status_ready, awaiting_ack;
     reg [9:0] token_timeout, ack_timeout;
     reg [3:0] turnaround;
     reg [4:0] desc_len;
+    reg [6:0] pending_addr;
+    reg address_ready;
     // 18 bytes, byte zero at LSB. Bench test identity only, no strings.
     // bcdUSB=2.00, EP0 MPS=64, VID=1209 PID=0001, one configuration.
     localparam [143:0] DEVICE_DESC = {
@@ -38,18 +42,21 @@ module usb_setup_ack(
     wire [7:0] pid = packet_data[127:120];
     wire [15:0] token_word = {packet_data[111:104],packet_data[119:112]};
     wire token_crc_ok = token_word[15:11] == token_crc5(token_word[10:0]);
-    wire ep0_token = packet_len==3 && token_word[10:0]==0;
+    wire ep0_token = packet_len==3 && token_word[10:7]==0 && token_word[6:0]==device_addr;
     wire [15:0] request_len = {packet_data[63:56],packet_data[71:64]};
     wire device_request = packet_data[119:72]==48'h800600010000 &&
                           request_len!=0;
+    // SET_ADDRESS: recipient=device, wValue=0..127, wIndex=wLength=0.
+    wire address_request = packet_data[119:104]==16'h0005 &&
+                           !packet_data[103] && packet_data[95:56]==40'b0;
     wire tx_start = state==TURN && turnaround==7 && line==J && !bus_reset;
     wire tx_done;
     usb_fs_tx tx (
         .clk(clk), .rst_n(rst_n), .abort_tx(bus_reset), .start(tx_start),
-        .pid(reply==REPLY_DESC ? 8'h4b : 8'hd2),
+        .pid((reply==REPLY_DESC || reply==REPLY_ADDR) ? 8'h4b : 8'hd2),
         .payload(DEVICE_DESC),
         .payload_len(reply==REPLY_DESC ? desc_len : 5'd0),
-        .with_crc(reply==REPLY_DESC),
+        .with_crc(reply==REPLY_DESC || reply==REPLY_ADDR),
         .oe(tx_oe), .symbol(tx_line), .done(tx_done)
     );
     always @(posedge clk or negedge rst_n) begin
@@ -60,11 +67,13 @@ module usb_setup_ack(
             token_timeout<=0; ack_timeout<=0; desc_len<=0;
             ack_count<=0; crc_errors<=0; desc_count<=0;
             host_ack_count<=0; status_count<=0;
+            device_addr<=0; pending_addr<=0; address_ready<=0; address_count<=0;
         end else if(bus_reset) begin
             state<=LISTEN; reply<=REPLY_ACK; turnaround<=0;
             pending_setup<=0; pending_out<=0; desc_ready<=0;
             status_ready<=0; awaiting_ack<=0;
             token_timeout<=0; ack_timeout<=0; desc_len<=0;
+            device_addr<=0; pending_addr<=0; address_ready<=0;
         end else begin
             if(pending_setup || pending_out) begin
                 if(token_timeout==999) begin pending_setup<=0; pending_out<=0; end
@@ -81,13 +90,15 @@ module usb_setup_ack(
                         if(!token_crc_ok) crc_errors<=crc_errors+1'b1;
                         else if(ep0_token) begin
                             pending_setup<=1; token_timeout<=0;
-                            desc_ready<=0; status_ready<=0;
+                            desc_ready<=0; status_ready<=0; address_ready<=0;
                         end
                     end else if(pending_setup && token_timeout<999 &&
                                 pid==8'hc3 && packet_len==11) begin
                         if(!data_crc_ok) crc_errors<=crc_errors+1'b1;
                         else begin
                             desc_ready<=device_request;
+                            address_ready<=address_request;
+                            pending_addr<=packet_data[102:96];
                             desc_len<=request_len>18 ? 5'd18 : request_len[4:0];
                             reply<=REPLY_ACK; state<=TURN; turnaround<=0;
                         end
@@ -95,10 +106,18 @@ module usb_setup_ack(
                         if(!token_crc_ok) crc_errors<=crc_errors+1'b1;
                         else if(ep0_token && desc_ready) begin
                             reply<=REPLY_DESC; state<=TURN; turnaround<=0;
+                        end else if(ep0_token && address_ready) begin
+                            reply<=REPLY_ADDR; state<=TURN; turnaround<=0;
                         end
-                    end else if(awaiting_ack && pid==8'hd2 && packet_len==1) begin
-                        desc_ready<=0; status_ready<=1;
-                        host_ack_count<=host_ack_count+1'b1;
+                    end else if(awaiting_ack && ack_timeout<999 && pid==8'hd2 && packet_len==1) begin
+                        if(reply==REPLY_ADDR && address_ready) begin
+                            device_addr<=pending_addr;
+                            address_ready<=0;
+                            address_count<=address_count+1'b1;
+                        end else if(reply==REPLY_DESC) begin
+                            desc_ready<=0; status_ready<=1;
+                            host_ack_count<=host_ack_count+1'b1;
+                        end
                     end else if(pid==8'he1 && packet_len==3) begin
                         if(!token_crc_ok) crc_errors<=crc_errors+1'b1;
                         else if(ep0_token && status_ready) begin
@@ -115,7 +134,7 @@ module usb_setup_ack(
                     else if(tx_start) begin
                         state<=WAIT_TX;
                         if(reply==REPLY_DESC) desc_count<=desc_count+1'b1;
-                        else begin
+                        else if(reply!=REPLY_ADDR) begin
                             ack_count<=ack_count+1'b1;
                             if(reply==REPLY_STATUS) status_count<=status_count+1'b1;
                         end
@@ -123,7 +142,7 @@ module usb_setup_ack(
                 end
                 WAIT_TX: if(tx_done) begin
                     state<=LISTEN;
-                    if(reply==REPLY_DESC) begin awaiting_ack<=1; ack_timeout<=0; end
+                    if(reply==REPLY_DESC || reply==REPLY_ADDR) begin awaiting_ack<=1; ack_timeout<=0; end
                 end
                 default: state<=LISTEN;
             endcase

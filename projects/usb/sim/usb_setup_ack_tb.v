@@ -4,9 +4,10 @@ reg clk=0,rst_n=1,valid=0,crc_ok=0;
 reg [1:0] line=2'b10;
 reg [7:0] len=0;
 reg [127:0] data=0;
+wire [6:0] addr; wire [31:0] ac;
 wire oe; wire [1:0] tx; wire [31:0] a,e,d,h,s;
 always #10 clk=~clk;
-usb_setup_ack dut(clk,rst_n,line,valid,len,data,crc_ok,oe,tx,a,e,1'b0,d,h,s);
+usb_setup_ack dut(clk,rst_n,line,valid,len,data,crc_ok,oe,tx,a,e,1'b0,d,h,s,addr,ac);
 task packet;
 input [7:0] l; input [127:0] d; input good;
 begin

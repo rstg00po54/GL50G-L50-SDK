@@ -9,10 +9,12 @@ USB TX remains disabled. The new attach logic is not yet tested in PDS or on har
 
 V0.2.1 automatic reconnect and V0.3 SETUP ACK passed hardware tests.
 V0.4 adds a generic packet serializer and address-zero EP0 device descriptor
-read, host ACK confirmation, and OUT/DATA1 status ACK. SET_ADDRESS,
-configuration descriptors, unsupported request STALL and full enumeration
-are not implemented. VID/PID 1209:0001 is a bench placeholder only.
-V0.4 has not been simulated or tested in PDS/hardware.
+read, host ACK confirmation, and OUT/DATA1 status ACK. V0.5 adds SET_ADDRESS: a zero-length DATA1 is returned at the old address,
+and the new address is committed only on host ACK. Bus reset restores
+address zero. Configuration descriptors, unsupported request STALL and
+full enumeration remain unimplemented. VID/PID 1209:0001 is a bench placeholder only.
+V0.4 descriptor reads, host ACK and status ACK passed hardware tests.
+V0.5 has not been simulated or tested in PDS/hardware.
 
 ## Wiring
 
@@ -59,10 +61,10 @@ If attach fails, check A3 output/high-Z inference in PDS and use reset.
 ## Logs
 
 ```
-V04 ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000 DESC=00000000 HOSTACK=00000000 STATUS=00000000
+V05 ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000 DESC=00000000 HOSTACK=00000000 STATUS=00000000 ADDR=00 SETADDR=00000000
 RX LEN=03 2D 00 10 -- -- -- -- -- -- -- -- -- -- -- -- --
 ```
-V04 identifies the EP0 descriptor build. ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
+V05 identifies the SET_ADDRESS build. ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
 All numeric fields hex. SYNC counts recognized sync fields, BAD counts
 post-SYNC framing/stuff/PID failures, DROP counts FIFO overflow.
 RX LEN counts bytes after SYNC, including PID and any CRC bytes
@@ -118,6 +120,15 @@ vvp /tmp/usb_ep0_tb
 ```
 
 At FPGA program startup or system reset, UART emits one standalone
-`========== USB V0.4 START ==========` banner before status or packet logs.
+`========== USB V0.5 START ==========` banner before status or packet logs.
 A USB bus reset does not repeat the banner. The normal change-only status
 reporting is unchanged.
+
+ADDR shows the active device address (hex), SETADDR counts committed
+address changes. A bus reset clears ADDR, not the cumulative SETADDR count.
+SET_ADDRESS test (not run yet):
+
+```sh
+iverilog -g2012 -s usb_address_tb -o /tmp/usb_address_tb rtl/usb_setup_ack.v sim/usb_address_tb.v
+vvp /tmp/usb_address_tb
+```
