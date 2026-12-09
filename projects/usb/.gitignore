@@ -1,0 +1,9 @@
+*.log
+*.backup_*.pds
+pds/prj_tasks/
+pds/compile/
+pds/synthesize/
+pds/device_map/
+pds/place_route/
+pds/report_timing/
+pds/generate_bitstream/
