@@ -1,4 +1,4 @@
-// EP0 enumeration and EP1 single-packet Bulk loopback.
+// EP0 enumeration and EP1 two-packet Bulk loopback.
 // Keep the proven 48 MHz turnaround; do not advance on unacknowledged IN.
 module usb_setup_ack(
     input clk, input rst_n, input [1:0] line,
@@ -39,6 +39,11 @@ module usb_setup_ack(
     reg bulk_full, bulk_out_toggle, bulk_in_toggle;
     reg [6:0] bulk_len;
     reg [511:0] bulk_buffer;
+    // Head is immutable until a valid IN ACK. Tail provides space for
+    // the next OUT even when the previous IN ACK was lost.
+    reg bulk_tail_full;
+    reg [6:0] bulk_tail_len;
+    reg [511:0] bulk_tail_buffer;
     reg clear_ready, clear_in;
     // USB 2.10 advertises BOS support; bcdDevice 1.02 avoids old OS descriptor cache.
     // VID/PID retained for local bench use. iManufacturer=1, iProduct=2.
@@ -135,7 +140,8 @@ module usb_setup_ack(
             configured<=0; config_count<=0; config_ready<=0; pending_config<=0;
             stall_ready<=0; pending_bulk_out<=0; pending_stall_out<=0; desc_payload<=0;
             bulk_full<=0; bulk_out_toggle<=0; bulk_in_toggle<=0; bulk_len<=0;
-            bulk_buffer<=0; clear_ready<=0; clear_in<=0;
+            bulk_buffer<=0; bulk_tail_full<=0; bulk_tail_len<=0; bulk_tail_buffer<=0;
+            clear_ready<=0; clear_in<=0;
         end else if(bus_reset) begin
             state<=LISTEN; reply<=REPLY_ACK; turnaround<=0;
             pending_setup<=0; pending_out<=0; desc_ready<=0;
@@ -146,7 +152,8 @@ module usb_setup_ack(
             configured<=0; config_ready<=0; pending_config<=0;
             stall_ready<=0; pending_bulk_out<=0; pending_stall_out<=0; desc_payload<=0;
             bulk_full<=0; bulk_out_toggle<=0; bulk_in_toggle<=0; bulk_len<=0;
-            bulk_buffer<=0; clear_ready<=0; clear_in<=0;
+            bulk_buffer<=0; bulk_tail_full<=0; bulk_tail_len<=0; bulk_tail_buffer<=0;
+            clear_ready<=0; clear_in<=0;
         end else begin
             if(pending_setup || pending_out || pending_bulk_out || pending_stall_out) begin
                 if(token_timeout==4095) begin pending_setup<=0; pending_out<=0;
@@ -235,7 +242,7 @@ module usb_setup_ack(
                             device_addr<=pending_addr;
                             address_ready<=0;
                             address_count<=address_count+1'b1;
-                            configured<=0; bulk_full<=0; bulk_in_toggle<=0; bulk_out_toggle<=0;
+                            configured<=0; bulk_full<=0; bulk_tail_full<=0; bulk_in_toggle<=0; bulk_out_toggle<=0;
                         end else if(reply==REPLY_CONFIG && config_ready) begin
                             config_ready<=0;
                             if(clear_ready) begin
@@ -245,10 +252,16 @@ module usb_setup_ack(
                             end else begin
                                 configured<=pending_config;
                                 config_count<=config_count+1'b1;
-                                bulk_full<=0; bulk_in_toggle<=0; bulk_out_toggle<=0;
+                                bulk_full<=0; bulk_tail_full<=0; bulk_in_toggle<=0; bulk_out_toggle<=0;
                             end
                         end else if(reply==REPLY_BULK && bulk_full) begin
-                            bulk_full<=0; bulk_in_toggle<=~bulk_in_toggle;
+                            // Commit exactly one queued IN, only after host ACK.
+                            if(bulk_tail_full) begin
+                                bulk_buffer<=bulk_tail_buffer;
+                                bulk_len<=bulk_tail_len;
+                                bulk_tail_full<=0;
+                            end else bulk_full<=0;
+                            bulk_in_toggle<=~bulk_in_toggle;
                             bulk_in_count<=bulk_in_count+1'b1;
                         end else if(reply==REPLY_DESC) begin
                             host_ack_count<=host_ack_count+1'b1;
@@ -284,11 +297,18 @@ module usb_setup_ack(
                             else if((pid==8'h4b)!=bulk_out_toggle) begin
                                 // Duplicate OUT after lost ACK: acknowledge, do not enqueue twice.
                                 reply<=REPLY_ACK; bulk_dup_count<=bulk_dup_count+1'b1;
-                            end else if(bulk_full) reply<=REPLY_NAK;
+                            end else if(bulk_tail_full) reply<=REPLY_NAK;
                             else begin
-                                bulk_buffer<=rx_payload;
-                                bulk_len<=packet_len-8'd3;
-                                bulk_full<=1; bulk_out_toggle<=~bulk_out_toggle;
+                                if(bulk_full) begin
+                                    bulk_tail_buffer<=rx_payload;
+                                    bulk_tail_len<=packet_len-8'd3;
+                                    bulk_tail_full<=1;
+                                end else begin
+                                    bulk_buffer<=rx_payload;
+                                    bulk_len<=packet_len-8'd3;
+                                    bulk_full<=1;
+                                end
+                                bulk_out_toggle<=~bulk_out_toggle;
                                 bulk_out_count<=bulk_out_count+1'b1;
                                 reply<=REPLY_ACK;
                             end
