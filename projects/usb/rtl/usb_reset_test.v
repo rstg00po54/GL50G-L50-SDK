@@ -145,6 +145,43 @@ module usb_reset_test(
         .bad_packets(bad_packets), .data_crc_ok(data_crc_ok), .mute(rx_mute), .rx_payload(rx_payload)
     );
 
+    // Passive diagnostics: count CRC-valid EP1 tokens before the FSM,
+    // data packets and local TX launches, without changing protocol behavior.
+    reg [31:0] ep1_in_tokens, ep1_out_tokens, rx_data_count, tx_launch_count;
+    reg [7:0] last_rx_pid;
+    wire [15:0] diag_token = {packet_data[111:104],packet_data[119:112]};
+    function [4:0] diag_crc5;
+        input [10:0] payload;
+        reg [4:0] c;
+        integer i;
+        begin
+            c=5'h1f;
+            for(i=0;i<11;i=i+1)
+                c=(c[0]^payload[i]) ? (c>>1)^5'h14 : c>>1;
+            diag_crc5=~c;
+        end
+    endfunction
+    wire diag_ep1 = configured && packet_len==3 &&
+                    diag_token[10:7]==1 && diag_token[6:0]==device_addr &&
+                    diag_token[15:11]==diag_crc5(diag_token[10:0]);
+    always @(posedge phy_clk or negedge core_rst_n) begin
+        if(!core_rst_n) begin
+            ep1_in_tokens<=0; ep1_out_tokens<=0; rx_data_count<=0;
+            tx_launch_count<=0; last_rx_pid<=0;
+        end else begin
+            if(tx_oe && !tx_oe_d1) tx_launch_count<=tx_launch_count+1'b1;
+            if(packet_valid) begin
+                last_rx_pid<=packet_data[127:120];
+                if(diag_ep1 && packet_data[127:120]==8'h69)
+                    ep1_in_tokens<=ep1_in_tokens+1'b1;
+                if(diag_ep1 && packet_data[127:120]==8'he1)
+                    ep1_out_tokens<=ep1_out_tokens+1'b1;
+                if((packet_data[127:120]==8'hc3 || packet_data[127:120]==8'h4b) &&
+                   packet_len>=3 && data_crc_ok) rx_data_count<=rx_data_count+1'b1;
+            end
+        end
+    end
+
     // Count every decoded host ACK, independently of the protocol FSM.
     // This includes EP0 and duplicate ACKs; compare deltas with HOSTACK/BIN.
     reg [31:0] raw_host_ack;
@@ -163,7 +200,7 @@ module usb_reset_test(
     reg [25:0] interval;
     reg sending;
     reg boot_pending;
-    wire status_due = interval == 26'd23999999;
+    wire status_due = interval == 26'd47999999;
     wire pop = !sending && !boot_pending && !status_due && used != 0;
     wire push = setup_log_valid && ((used < 64) || pop);
     wire [63:0] head = fifo[rd_ptr];
@@ -213,21 +250,12 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 417 clocks per bit.
     // All fields are hexadecimal. A SETUP line has 31 characters.
-    localparam STATUS_N = 310;
+    localparam STATUS_N = 380;
     localparam RX_N = 31;
     localparam BOOT_N = 41;
     localparam N = STATUS_N;
-    // Compare raw status snapshots, not formatted UART strings.
-    // SOF traffic changes EDGE/SYNC continuously even when idle.
-    // Do not trigger logs on raw bus levels or physical activity counters.
-    // BAD and decoded host ACKs also trigger snapshots, including when
-    // protocol counters stop progressing during a failed transaction.
-    wire [490:0] status_now = {bad_packets,raw_host_ack,attached,resets,dropped,ack_count,crc_errors,
-                              desc_count,host_ack_count,status_count,device_addr,
-                              address_count,configured,config_count,ms_ack_count,
-                              bulk_out_count,bulk_in_count,bulk_dup_count,fault_code};
-    reg [490:0] status_last;
-    reg status_reported;
+    // Unconditional one-second heartbeat, even if the host stops sending.
+    // Counters are sampled together at message construction.
     reg [N*8-1:0] message;
     reg [8:0] remaining;
     reg [9:0] tx_shift;
@@ -236,7 +264,6 @@ module usb_reset_test(
     always @(posedge phy_clk or negedge core_rst_n) begin
         if (!core_rst_n) begin
             interval <= 0; sending <= 0; remaining <= 0;
-            status_last <= 0; status_reported <= 0;
             boot_pending <= 1'b1;
             message <= 0; tx_shift <= 10'h3ff; bits_left <= 0;
             baud_count <= 0; uart_txd <= 1;
@@ -246,16 +273,13 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.91 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.92 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
                 end else if (status_due) begin
                     interval <= 0;
-                    if (!status_reported || status_now != status_last) begin
-                    status_last <= status_now;
-                    status_reported <= 1;
-                    message <= {"V91 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V92 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),
@@ -278,10 +302,14 @@ module usb_reset_test(
                                 " DUP=", hex32(bulk_dup_count),
                                 " FAULT=", hex8({6'b0,fault_code}),
                                 " TXMAX=", hex32({16'b0,max_tx_cycles}),
-                                " HACK=", hex32(raw_host_ack), 8'h0d,8'h0a};
+                                " HACK=", hex32(raw_host_ack),
+                                " ITOK=", hex32(ep1_in_tokens),
+                                " OTOK=", hex32(ep1_out_tokens),
+                                " RXDATA=", hex32(rx_data_count),
+                                " TXPKT=", hex32(tx_launch_count),
+                                " LASTPID=", hex8(last_rx_pid), 8'h0d,8'h0a};
                     remaining <= STATUS_N;
                     sending <= 1;
-                    end
                 end else if (pop) begin
                     message <= {"SETUP",setup_hex(head),
                                 8'h0d,8'h0a,{((N-RX_N)*8){1'b0}}};
