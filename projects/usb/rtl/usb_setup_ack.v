@@ -154,7 +154,7 @@ module usb_setup_ack(
                 else token_timeout<=token_timeout+1'b1;
             end
             if(awaiting_ack) begin
-                if(ack_timeout==999) awaiting_ack<=0;
+                if(ack_timeout==199) awaiting_ack<=0;
                 else ack_timeout<=ack_timeout+1'b1;
             end
             case(state)
@@ -230,7 +230,7 @@ module usb_setup_ack(
                         end else if(bulk_token) begin
                             reply<=bulk_full ? REPLY_BULK : REPLY_NAK; state<=TURN; turnaround<=0;
                         end
-                    end else if(awaiting_ack && ack_timeout<999 && pid==8'hd2 && packet_len==1) begin
+                    end else if(awaiting_ack && ack_timeout<199 && pid==8'hd2 && packet_len==1) begin
                         if(reply==REPLY_ADDR && address_ready) begin
                             device_addr<=pending_addr;
                             address_ready<=0;

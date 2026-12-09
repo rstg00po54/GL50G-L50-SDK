@@ -225,3 +225,42 @@ read and byte-for-byte comparison. For fixed 64-byte packets add
 failed read reset FPGA before retrying to discard stale mailbox contents.
 The synchronous aggregate rate is a loopback baseline, not bus saturation.
 Host test source has not been executed on Windows yet.
+
+### V0.8.1 fault containment / diagnostic build
+
+V0.8 hardware: enumeration and at least 11 loopback rounds succeeded
+(including 64-byte FF/00 payloads); round 12 IN failed and the shared hub
+required unplug/replug. Root cause remains unknown. Do not test on a
+hub shared with keyboard/mouse or other important devices. Fit 22–33 ohm
+series resistors near FPGA before further data testing. Direct GPIO is
+not a compliant USB PHY. Digital pin readback cannot prove electrical
+safety or detect all contention.
+
+The independent guard caps continuous TX at 3300 clocks (66 us).
+Four successive mismatches against the delayed pin-drive symbol also
+latch a fault. FAULT=01 means watchdog, FAULT=02 means readback mismatch;
+00 means neither was detected. A latched fault disables pin drive and
+the D+ pull-up until board reset; no automatic reconnect. TXMAX is the
+longest observed TX drive interval in 50 MHz clocks, in hex. Protocol
+counters retained on latched fault. ACK association window reduced to
+4 us. Guard does not fix analog issues or guarantee host protection.
+
+Build without programming first:
+```sh
+BUILD_ONLY=1 ./download.sh
+```
+Check the generated PDS timing reports for actual clock constraints and
+negative slack. No automatic timing pass is asserted. Only after wiring
+protection and isolation, program and start a single delayed round:
+```sh
+./download.sh
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$PWD/tools/loopback.ps1")" -Rounds 1 -Size 1 -DelayMs 250
+```
+The tool now prints each round before I/O, stops on first error, uses a
+500 ms pipe timeout, and requires at least 100 ms between rounds.
+Do not rerun after a hub failure until diagnosed. Guard test:
+```sh
+iverilog -g2012 -s usb_tx_guard_tb -o /tmp/usb_guard_tb rtl/usb_reset_test.v sim/usb_tx_guard_tb.v
+vvp /tmp/usb_guard_tb
+```
+Not yet synthesized, simulated or tested in hardware.

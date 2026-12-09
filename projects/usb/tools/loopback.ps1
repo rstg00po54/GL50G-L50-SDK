@@ -1,6 +1,7 @@
 param(
-    [ValidateRange(1,1000000)][int]$Rounds = 100,
-    [ValidateRange(0,64)][int]$Size = 0
+    [ValidateRange(1,1000000)][int]$Rounds = 10,
+    [ValidateRange(0,64)][int]$Size = 0,
+    [ValidateRange(100,10000)][int]$DelayMs = 250
 )
 $ErrorActionPreference = 'Stop'
 $source = @'
@@ -77,7 +78,7 @@ public static class PglUsbLoopback {
             return found;
         } finally { SetupDiDestroyDeviceInfoList(set); }
     }
-    public static void Run(int rounds,int fixedSize) {
+    public static void Run(int rounds,int fixedSize,int delayMs) {
         string path=FindDevice();
         Console.WriteLine("DEVICE "+path);
         // WinUSB requires a file handle opened with FILE_FLAG_OVERLAPPED,
@@ -87,7 +88,7 @@ public static class PglUsbLoopback {
             IntPtr h;
             if(!WinUsb_Initialize(file,out h)) throw Error("WinUsb_Initialize");
             try {
-                uint timeout=2000;
+                uint timeout=500;
                 if(!WinUsb_SetPipePolicy(h,EpOut,3,4,ref timeout)) throw Error("OUT timeout policy");
                 if(!WinUsb_SetPipePolicy(h,EpIn,3,4,ref timeout)) throw Error("IN timeout policy");
                 // Disable automatic extra OUT ZLPs: one mailbox per write.
@@ -99,6 +100,7 @@ public static class PglUsbLoopback {
                 Stopwatch timer=Stopwatch.StartNew();
                 for(int i=0;i<rounds;i++) {
                     int n=fixedSize==0 ? sizes[i%sizes.Length] : fixedSize;
+                    Console.WriteLine("START round {0}/{1} len={2}",i+1,rounds,n);
                     byte[] send=new byte[n], recv=new byte[n];
                     rng.NextBytes(send);
                     if(i%8==6) for(int j=0;j<n;j++) send[j]=0xff;
@@ -113,16 +115,16 @@ public static class PglUsbLoopback {
                     for(int j=0;j<n;j++) if(send[j]!=recv[j])
                         throw new Exception(String.Format("Mismatch round {0}, byte {1}: sent {2:X2}, received {3:X2}",i,j,send[j],recv[j]));
                     total+=n;
-                    if(i<8 || (i+1)%100==0 || i+1==rounds)
-                        Console.WriteLine("PASS round {0}/{1} len={2}",i+1,rounds,n);
+                    Console.WriteLine("PASS round {0}/{1} len={2}",i+1,rounds,n);
+                    if(i+1<rounds) System.Threading.Thread.Sleep(delayMs);
                 }
                 timer.Stop();
                 Console.WriteLine("PASS: {0} round trips, {1} bytes each direction, {2:F3} s",rounds,total,timer.Elapsed.TotalSeconds);
-                Console.WriteLine("Aggregate OUT+IN: {0:F1} KiB/s (synchronous one-packet loopback)",2.0*total/1024/Math.Max(timer.Elapsed.TotalSeconds,0.000001));
+                Console.WriteLine("Aggregate OUT+IN: {0:F1} KiB/s (includes deliberate inter-round delay; not a speed benchmark)",2.0*total/1024/Math.Max(timer.Elapsed.TotalSeconds,0.000001));
             } finally { WinUsb_Free(h); }
         }
     }
 }
 '@
 Add-Type -TypeDefinition $source -Language CSharp
-[PglUsbLoopback]::Run($Rounds,$Size)
+[PglUsbLoopback]::Run($Rounds,$Size,$DelayMs)

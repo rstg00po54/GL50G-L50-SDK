@@ -42,6 +42,15 @@ cd "$BUILD"
 cp -- "$SBIT" "$WORK/usb_reset_test.sbit"
 sha256sum "$WORK/usb_reset_test.sbit"
 
+echo "Timing report candidates (inspect before hardware testing):"
+find "$BUILD" -type f \( -iname '*timing*' -o -iname '*sta*.rpt' -o -iname '*.twr' \) -print
+if [[ "${BUILD_ONLY:-0}" == 1 ]]; then
+    echo "BUILD_ONLY: FPGA has not been programmed."
+    echo "Logs and files: $WORK"
+    echo "PDS reports: $BUILD"
+    exit 0
+fi
+
 echo "[2/3] Generate CRAM SVF"
 cat > "$WORK/gen_usb.tcl" <<EOF
 cfg_one_step_create_svf -sbit {$WORK/usb_reset_test.sbit} -svf_file_name {$WORK/usb_reset_test.svf} -svf_property 0x40C4E -jtag_chain 0x00000000 -not_create_pef TRUE
