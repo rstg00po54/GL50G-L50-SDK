@@ -10,7 +10,7 @@ module usb_reset_test(
     wire attached;
     usb_attach attach_ctrl (
         .clk(sys_clk), .rst_n(sys_rst_n),
-        .attached(attached), .pullup(usb_pullup)
+        .attached(attached), .pullup_pin(usb_pullup)
     );
     reg [1:0] sync1, sync2, previous;
     reg [31:0] edges, resets;
@@ -290,11 +290,15 @@ module usb_attach #(
     parameter integer ATTACH_CYCLES = 50000000
 )(
     input wire clk, input wire rst_n,
-    output reg attached = 1'b0,
-    output wire pullup
+    output reg attached,
+    output wire pullup_pin
 );
-    reg [25:0] delay_count = 26'd0;
-    assign pullup = (rst_n && attached) ? 1'b1 : 1'bz;
+    reg [25:0] delay_count;
+    initial begin
+        attached = 1'b0;
+        delay_count = 26'd0;
+    end
+    assign pullup_pin = (rst_n && attached) ? 1'b1 : 1'bz;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             delay_count <= 0;
