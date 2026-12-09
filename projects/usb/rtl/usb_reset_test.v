@@ -124,7 +124,7 @@ module usb_reset_test(
 
     // ASCII output, 115200 8N1, 434 clocks per bit.
     // All fields are hexadecimal. A packet line has 59 characters.
-    localparam STATUS_N = 119;
+    localparam STATUS_N = 123;
     localparam RX_N = 59;
     localparam N = STATUS_N;
     reg [N*8-1:0] message;
@@ -143,7 +143,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (status_due) begin
                     interval <= 0;
-                    message <= {"ATTACH=", (attached ? 8'h31 : 8'h30), " ",
+                    message <= {"V03 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
                                 " RESET=", hex32(resets),

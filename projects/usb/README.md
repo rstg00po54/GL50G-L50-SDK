@@ -41,9 +41,11 @@ cd projects/usb
 This builds the PDS project, generates a fresh CRAM SVF and calls Windows
 OpenOCD via WSL interop. No USBIPD or SPI Flash write. Logs and generated
 files are kept in a unique directory under /mnt/c/fpga. The script
-stops on nonzero tool exit or missing output; it deletes only the old
-generated SBIT before build. If PDS skips bitstream regeneration, use
-its regenerate action before retrying. Defaults match the existing
+stops on nonzero tool exit or missing output. Every run uses a fresh
+Linux-side /tmp/pgl-usb-build.* directory with working-tree RTL and
+constraints and the PDS template from Git HEAD. It never reuses old
+PDS databases or modifies the tracked project file. The clean build
+workspace is kept for diagnosis and reports. Defaults match the existing
 machine; override PDS_HOME, OPENOCD_HOME, FPGA_SHARE or JTAG_KHZ as
 needed. See docs/PGL50G_OpenOCD_JTAG_Flash_2026-12-07.md.
 The script is not yet tested on the actual WSL machine.
@@ -55,10 +57,10 @@ If attach fails, check A3 output/high-Z inference in PDS and use reset.
 ## Logs
 
 ```
-ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000
+V03 ATTACH=1 DP=1 DM=0 RESET=00000004 EDGE=00019FE1 SYNC=00000000 BAD=00000000 DROP=00000000 ACK=00000000 CRCERR=00000000
 RX LEN=03 2D 00 10 -- -- -- -- -- -- -- -- -- -- -- -- --
 ```
-ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
+V03 identifies this ACK-capable firmware build. ATTACH=0 means the pull-up output is high-Z; ATTACH=1 means enabled.
 All numeric fields hex. SYNC counts recognized sync fields, BAD counts
 post-SYNC framing/stuff/PID failures, DROP counts FIFO overflow.
 RX LEN counts bytes after SYNC, including PID and any CRC bytes
