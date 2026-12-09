@@ -207,3 +207,21 @@ RTL and Windows host test not yet run on hardware.
 iverilog -g2012 -s usb_bulk_tb -o /tmp/usb_bulk_tb rtl/usb_setup_ack.v sim/usb_bulk_tb.v
 vvp /tmp/usb_bulk_tb
 ```
+
+### Windows loopback test
+
+Run from WSL after FPGA download and Windows enumeration:
+
+```sh
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$PWD/tools/loopback.ps1")" -Rounds 100
+```
+
+Uses Windows PowerShell, SetupAPI and WinUSB directly; no external driver,
+Python package or USBIPD. Selects the registered custom interface GUID
+and matching VID/PID. Mixed packet sizes 1/7/16/32/63/64, deterministic
+random, all-FF and all-00 data. Each write is followed by an exact-length
+read and byte-for-byte comparison. For fixed 64-byte packets add
+`-Size 64 -Rounds 1000`. Failure reports round/byte or Win32 error. On a
+failed read reset FPGA before retrying to discard stale mailbox contents.
+The synchronous aggregate rate is a loopback baseline, not bus saturation.
+Host test source has not been executed on Windows yet.
