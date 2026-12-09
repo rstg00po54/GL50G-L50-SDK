@@ -112,8 +112,10 @@ vvp /tmp/usb_ack_tb
 ### UART status reporting
 
 The first status snapshot after reset is printed, then status is checked
-at the existing 500 ms interval and printed only if any reported field
-has changed. Identical idle snapshots are suppressed. RX packet events
+at the existing 500 ms interval. Only protocol state/counters, CRC errors
+or UART FIFO drops trigger a new status line. DP/DM, EDGE, SYNC and BAD
+are diagnostic snapshots only; SOF activity and occasional malformed SOF
+will not independently trigger a line. RX packet events (excluding SOF)
 are still printed individually, including genuine host retransmissions.
 
 V0.4 EP0 sequencing test (not run yet):
@@ -124,7 +126,7 @@ vvp /tmp/usb_ep0_tb
 ```
 
 At FPGA program startup or system reset, UART emits one standalone
-`========== USB V0.6 START ==========` banner before status or packet logs.
+`========== USB V0.6.1 START ==========` banner before status or packet logs.
 A USB bus reset does not repeat the banner. The normal change-only status
 reporting is unchanged.
 
@@ -146,3 +148,7 @@ Configuration sequencing test (not run yet):
 iverilog -g2012 -s usb_config_tb -o /tmp/usb_config_tb rtl/usb_setup_ack.v sim/usb_config_tb.v
 vvp /tmp/usb_config_tb
 ```
+
+V0.6 hardware logs show successful configuration descriptor reads (9 and
+32 bytes) and their status stages. No SET_CONFIGURATION observed yet.
+V0.6.1 changes only UART reporting; no protocol behavior changed.

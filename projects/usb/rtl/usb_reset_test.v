@@ -142,14 +142,17 @@ module usb_reset_test(
     // All fields are hexadecimal. A packet line has 59 characters.
     localparam STATUS_N = 218;
     localparam RX_N = 59;
-    localparam BOOT_N = 40;
+    localparam BOOT_N = 42;
     localparam N = STATUS_N;
     // Compare raw status snapshots, not formatted UART strings.
-    wire [394:0] status_now = {attached,sync2,resets,edges,sync_hits,
-                               bad_packets,dropped,ack_count,crc_errors,
-                               desc_count,host_ack_count,status_count,device_addr,address_count,
-                               configured,config_count};
-    reg [394:0] status_last;
+    // SOF traffic changes EDGE/SYNC continuously even when idle.
+    // Do not trigger logs on raw bus levels or physical activity counters.
+    // BAD is also sampled for diagnostics only (including malformed SOF).
+    // Keep protocol milestones, CRC errors and log FIFO overflow as triggers.
+    wire [296:0] status_now = {attached,resets,dropped,ack_count,crc_errors,
+                              desc_count,host_ack_count,status_count,device_addr,
+                              address_count,configured,config_count};
+    reg [296:0] status_last;
     reg status_reported;
     reg [N*8-1:0] message;
     reg [7:0] remaining;
@@ -169,7 +172,7 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (boot_pending) begin
                     boot_pending <= 1'b0;
-                    message <= {8'h0d,8'h0a,"========== USB V0.6 START ==========",
+                    message <= {8'h0d,8'h0a,"========== USB V0.6.1 START ==========",
                                 8'h0d,8'h0a,{((N-BOOT_N)*8){1'b0}}};
                     remaining <= BOOT_N;
                     sending <= 1;
