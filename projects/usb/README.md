@@ -22,8 +22,22 @@ solution. Disconnect the host cable before powering down the board.
 
 ## Build / download
 
-Same PDS project and impl.tcl as V0.1. Use existing command-line flow
-and CRAM-only SVF (see docs/PGL50G_OpenOCD_JTAG_Flash_2026-12-07.md).
+From WSL, run:
+
+```sh
+cd projects/usb
+./download.sh
+```
+
+This builds the PDS project, generates a fresh CRAM SVF and calls Windows
+OpenOCD via WSL interop. No USBIPD or SPI Flash write. Logs and generated
+files are kept in a unique directory under /mnt/c/fpga. The script
+stops on nonzero tool exit or missing output; it deletes only the old
+generated SBIT before build. If PDS skips bitstream regeneration, use
+its regenerate action before retrying. Defaults match the existing
+machine; override PDS_HOME, OPENOCD_HOME, FPGA_SHARE or JTAG_KHZ as
+needed. See docs/PGL50G_OpenOCD_JTAG_Flash_2026-12-07.md.
+The script is not yet tested on the actual WSL machine.
 UART 115200 8N1. After configuration or release of system reset, the
 pull-up is enabled after one second. A reset button press should also
 trigger detach/attach without replugging. Start serial capture first.
