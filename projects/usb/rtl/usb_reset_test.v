@@ -127,6 +127,11 @@ module usb_reset_test(
     localparam STATUS_N = 123;
     localparam RX_N = 59;
     localparam N = STATUS_N;
+    // Compare raw status snapshots, not formatted UART strings.
+    wire [226:0] status_now = {attached,sync2,resets,edges,sync_hits,
+                               bad_packets,dropped,ack_count,crc_errors};
+    reg [226:0] status_last;
+    reg status_reported;
     reg [N*8-1:0] message;
     reg [6:0] remaining;
     reg [9:0] tx_shift;
@@ -135,6 +140,7 @@ module usb_reset_test(
     always @(posedge sys_clk or negedge sys_rst_n) begin
         if (!sys_rst_n) begin
             interval <= 0; sending <= 0; remaining <= 0;
+            status_last <= 0; status_reported <= 0;
             message <= 0; tx_shift <= 10'h3ff; bits_left <= 0;
             baud_count <= 0; uart_txd <= 1;
         end else begin
@@ -143,6 +149,9 @@ module usb_reset_test(
                 uart_txd <= 1;
                 if (status_due) begin
                     interval <= 0;
+                    if (!status_reported || status_now != status_last) begin
+                    status_last <= status_now;
+                    status_reported <= 1;
                     message <= {"V03 ATTACH=", (attached ? 8'h31 : 8'h30), " ",
                                 "DP=", (sync2[1] ? 8'h31 : 8'h30),
                                 " DM=", (sync2[0] ? 8'h31 : 8'h30),
@@ -155,6 +164,7 @@ module usb_reset_test(
                                 " CRCERR=", hex32(crc_errors), 8'h0d,8'h0a};
                     remaining <= STATUS_N;
                     sending <= 1;
+                    end
                 end else if (pop) begin
                     message <= {"RX LEN=",hex8(head[135:128]),
                                 packet_hex(head[135:128],head[127:0]),

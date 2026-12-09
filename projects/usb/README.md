@@ -98,3 +98,10 @@ ACK unit test (not run yet):
 iverilog -g2012 -s usb_setup_ack_tb -o /tmp/usb_ack_tb rtl/usb_setup_ack.v sim/usb_setup_ack_tb.v
 vvp /tmp/usb_ack_tb
 ```
+
+### UART status reporting
+
+The first status snapshot after reset is printed, then status is checked
+at the existing 500 ms interval and printed only if any reported field
+has changed. Identical idle snapshots are suppressed. RX packet events
+are still printed individually, including genuine host retransmissions.
