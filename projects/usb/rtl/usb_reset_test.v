@@ -5,32 +5,52 @@ module usb_reset_test(
     output reg uart_txd, output led,
     output wire usb_pullup
 );
-    // All USB/UART logic uses a single 48 MHz clock. Raw LOCK also
-    // gates the physical pins, independently of the derived clock.
+    // The 50 MHz domain only holds the PLL in reset for 0.5 ms.
+    // Register the terminal count; do not route a multi-bit decode
+    // into the USB clock domain or directly into asynchronous reset.
     wire phy_clk, pll_lock;
     reg [14:0] pll_reset_count;
-    reg lock_s1, lock_s2, lock_seen, lock_lost;
-    wire pll_reset = !sys_rst_n || pll_reset_count<15'd25000;
+    reg pll_reset_hold;
+    wire pll_reset = !sys_rst_n || pll_reset_hold;
     always @(posedge sys_clk or negedge sys_rst_n) begin
-        if(!sys_rst_n) begin
-            pll_reset_count<=0; lock_s1<=0; lock_s2<=0;
-            lock_seen<=0; lock_lost<=0;
-        end else begin
-            if(pll_reset_count<15'd25000) pll_reset_count<=pll_reset_count+1'b1;
-            lock_s1<=pll_lock; lock_s2<=lock_s1;
-            if(!pll_reset && lock_s2) lock_seen<=1;
-            if(lock_seen && !lock_s2) lock_lost<=1;
+        if (!sys_rst_n) begin
+            pll_reset_count <= 0;
+            pll_reset_hold <= 1'b1;
+        end else if (pll_reset_hold) begin
+            if (pll_reset_count == 15'd24999)
+                pll_reset_hold <= 1'b0;
+            else
+                pll_reset_count <= pll_reset_count + 1'b1;
         end
     end
     usb_pll48 pll48(.clkin(sys_clk),.reset(pll_reset),.clkout(phy_clk),.locked(pll_lock));
-    wire pll_safe = sys_rst_n && !pll_reset && pll_lock && !lock_lost;
+
+    // Raw LOCK asserts the PHY reset asynchronously, including when
+    // the PLL clock stops. Its release is synchronized in the PHY domain.
+    wire phy_reset_n = sys_rst_n && pll_lock;
     reg [1:0] reset_release;
-    always @(posedge phy_clk or negedge pll_safe) begin
-        if(!pll_safe) reset_release<=0;
-        else reset_release<={reset_release[0],1'b1};
+    always @(posedge phy_clk or negedge phy_reset_n) begin
+        if (!phy_reset_n) reset_release <= 0;
+        else reset_release <= {reset_release[0],1'b1};
     end
-    wire core_rst_n = reset_release[1];
-    // Raw lock loss must release all USB outputs, even if PLL stops.
+
+    // Once a synchronized lock has started the core, any subsequent
+    // raw LOCK loss clears lock_ok even without a PHY clock. lock_seen
+    // survives PLL loss; only external reset permits another attachment.
+    // Before first lock, wait for both synchronizer stages.
+    reg lock_seen, lock_ok;
+    always @(posedge phy_clk or negedge sys_rst_n) begin
+        if (!sys_rst_n) lock_seen <= 1'b0;
+        else if (lock_ok) lock_seen <= 1'b1;
+    end
+    always @(posedge phy_clk or negedge phy_reset_n) begin
+        if (!phy_reset_n) lock_ok <= 1'b0;
+        else if (reset_release[1] && !lock_seen) lock_ok <= 1'b1;
+    end
+    wire core_rst_n = lock_ok;
+    // Raw lock and the 50 MHz PLL reset gate ONLY the external pins.
+    // They must not feed the 48 MHz TX watchdog or other core logic.
+    wire pll_safe = sys_rst_n && !pll_reset && pll_lock;
 
     // Board-side 1.5 kOhm pull-up is supplied by A3, not by VCCO.
     // Keep D+ detached for one second after configuration/reset.
@@ -93,12 +113,13 @@ module usb_reset_test(
         if(!core_rst_n) begin tx_oe_d1<=0; tx_oe_d2<=0; end
         else begin tx_oe_d1<=tx_oe; tx_oe_d2<=tx_oe_d1; end
     end
-    wire pin_drive = pll_safe && attached && core_rst_n && tx_oe && !fault;
+    wire tx_drive_local = attached && core_rst_n && tx_oe && !fault;
+    wire pin_drive = pll_safe && tx_drive_local;
     wire rx_mute = fault || tx_oe || tx_oe_d1 || tx_oe_d2;
     assign usb_dp = pin_drive ? tx_line[1] : 1'bz;
     assign usb_dm = pin_drive ? tx_line[0] : 1'bz;
     usb_tx_guard guard (
-        .clk(phy_clk), .rst_n(core_rst_n), .tx_oe(pin_drive),
+        .clk(phy_clk), .rst_n(core_rst_n), .tx_oe(tx_drive_local),
         .tx_symbol(tx_line), .sampled_line(sync2),
         .fault_code(fault_code), .max_tx_cycles(max_tx_cycles)
     );
