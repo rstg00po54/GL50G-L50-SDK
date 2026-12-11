@@ -1,6 +1,7 @@
 module pgl50g_ddr_selftest(
  input wire sys_clk, sys_rst_n,
  output wire [1:0] led,
+ output wire uart_txd,
  output wire mem_rst_n, mem_ck, mem_ck_n, mem_cke, mem_ras_n,
  output wire mem_cas_n, mem_we_n, mem_odt, mem_cs_n,
  output wire [13:0] mem_a,
@@ -64,6 +65,9 @@ module pgl50g_ddr_selftest(
    else blink_count<=blink_count+1'b1;
   end
  end
+ pgl50g_ddr_uart u_uart(.clk(sys_clk),.rst_n(sys_rst_n),
+  .pll_lock(pll_lock),.init_done(init_done),.pass(pass & async_reset_n),
+  .fail(fail & async_reset_n),.fail_addr(addr),.tx(uart_txd));
  assign led[0]=s1[0] ? 1'b1 : blink;
  assign led[1]=s1[2] ? blink : s1[1];
 endmodule

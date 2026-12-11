@@ -13,17 +13,22 @@ if out.exists():
 out.mkdir(parents=True)
 shutil.copytree(vendor/"ipcore",out/"ipcore")
 (out/"rtl").mkdir()
-for n in ("pgl50g_ddr_wb","pgl50g_ddr_bist","pgl50g_ddr_selftest"):
+for n in ("pgl50g_ddr_wb","pgl50g_ddr_bist","pgl50g_ddr_uart","pgl50g_ddr_selftest"):
     shutil.copy2(root/"rtl"/(n+".v"),out/"rtl")
 (out/"source").mkdir()
 fdc=(vendor/"source/ddr3_rw_pin.fdc").read_text()
 fdc=fdc.replace("u_ddr3_ctrl_top.u_ddr3_ip","u_ddr3_ip")
+uart_fdc=(root.parent/"neorv32/constraints/pgl50g_neorv32.fdc").read_text()
+tx_constraints=[line for line in uart_fdc.splitlines() if "{p:uart_txd}" in line]
+assert len(tx_constraints)==7 and "{C15}" in "\n".join(tx_constraints)
+assert "{C15}" not in fdc
+fdc += "\n" + "\n".join(tx_constraints) + "\n"
 (out/"source/ddr3_rw_pin.fdc").write_text(fdc)
 src=(vendor/"top_ddr3_rw.pds").read_text()
 start=src.index("        (_widget wgt_my_design_src")
 end=src.index("        (_widget wgt_my_ips_src",start)
 items=[]
-for n in ("pgl50g_ddr_wb","pgl50g_ddr_bist","pgl50g_ddr_selftest"):
+for n in ("pgl50g_ddr_wb","pgl50g_ddr_bist","pgl50g_ddr_uart","pgl50g_ddr_selftest"):
     top=' + "pgl50g_ddr_selftest"' if n=="pgl50g_ddr_selftest" else ""
     items.append(f'                (_file "rtl/{n}.v"{top}\n                    (_format verilog)\n                    (_timespec "2026-12-11T00:00:00")\n                )')
 src=src[:start]+"        (_widget wgt_my_design_src\n            (_input\n"+"\n".join(items)+"\n            )\n        )\n"+src[end:]

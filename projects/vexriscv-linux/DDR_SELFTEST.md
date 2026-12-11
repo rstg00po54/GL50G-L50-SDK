@@ -17,3 +17,6 @@ LED output levels (vendor example uses active-high status):
 
 The BIST writes 29 unique words, verifies all, applies partial-byte writes and verifies again. It exercises four lanes, every high address bit, top word, and detects sampled address aliases. It is not an exhaustive DDR test or proof of read-after-write ordering for all traffic. The test destroys contents at these DDR locations only. It does not touch flash. Assumed 256 MiB geometry; if actual board density differs, revise the top address before interpreting failure.
 No PDS or hardware validation performed here. Do not treat a behavioral simulation PASS as board PASS.
+
+## UART diagnostics
+115200 8N1, TX C15 (same pin as NEORV32), independent 50 MHz clock. Repeats status every second, including failing byte offset in hex if BIST fails. The address is valid for the failing test transaction; no phase/reason is encoded. Run `iverilog -g2012 -s tb_ddr_uart -o /tmp/pgl-ddr-uart rtl/pgl50g_ddr_uart.v sim/tb_ddr_uart.v && vvp /tmp/pgl-ddr-uart` before synthesis. Generate a new project directory with `--out /mnt/d/pgl50g-ddr-uart` rather than reusing the older LED-only build.
