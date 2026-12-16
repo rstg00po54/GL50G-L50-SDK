@@ -1,0 +1,1 @@
+create_clock -name {jtag_tck} [get_pins {u_scan:TCK_USER}] -period {66.666}
