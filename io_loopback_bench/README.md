@@ -23,3 +23,29 @@ bash io_loopback_bench/run.sh all
 Projects are created in /mnt/d/code/pgl50g/io_loopback/<rate>.XXXXXXXX; logs and measured result.json in /mnt/c/fpga/io-bench.XXXXXXXX.
 
 Source generation and shell/Python syntax checks were run in a separate environment. PDS synthesis, timing closure and all real-hardware results remain unverified; no FPGA or FT232H is accessible in the current cloud environment.
+
+## V1 result and V2 alignment diagnostic (2026-12-21)
+ 
+Real V1 hardware test of M3 -> N2, LVCMOS33, 2^30 bits per rate:
+
+| Mbps | V1 observed errors | C model extra-bit delay with exact match |
+|---:|---:|---:|
+| 50 | 0 | 0 |
+| 100 | 536873957 | 1 |
+| 150 | 536873957 | 1 |
+| 200 | 536876382 | 2 |
+| 250 | 536875036 | no exact match among delays 0–16 |
+| 300 | 536873681 | 3 |
+
+A V1 numerical error count matching the PRBS model is strong evidence of late
+sampling, but does not prove there were no actual bit errors. The model
+`prbs_v1_model.c` reproduces the deterministic V1 reference/error count for
+each additional integer-bit delay (assumes the original warmup and PRBS seed).
+
+V2 now counts 0–7 additional integer bit delays in parallel for the same
+2^30 samples. It prints all eight error counts and chooses the minimum.
+The reported lag is **additional** latency beyond the original next-clock
+reference, not total path propagation time. Check the PDS timing summaries
+and actual clock frequency; V2 synthesis and board operation are not yet
+verified. V2 still uses one static PLL build per frequency. Subsequent
+phase scanning or dynamic clock selection will be a separate change.

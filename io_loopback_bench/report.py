@@ -40,13 +40,20 @@ try:
         a=query(index); b=query(index)
         if a!=b or a[0]!=3: raise RuntimeError(f"Unstable result {index}: {a}, {b}")
         return a[1]
+    if stable(10)!=0x00020008: raise RuntimeError("Expected protocol v2 / 8 delay lanes")
     bits=stable(1)
-    errors=stable(2)
-    if bits != 2**30 or errors>bits: raise RuntimeError("Invalid bit/error count")
+    errors_by_lag=[stable(2+i) for i in range(8)]
+    if bits != 2**30 or any(e>bits for e in errors_by_lag):
+        raise RuntimeError("Invalid bit/error count")
+    for i,e in enumerate(errors_by_lag):
+        print(f"LAG={i} BITS={bits} ERRORS={e} BER={e/bits:.9g}",flush=True)
+    lag=min(range(8),key=errors_by_lag.__getitem__)
+    errors=errors_by_lag[lag]
     result=dict(rate_MHz=rate,mode="SDR",bits=bits,errors=errors,BER=errors/bits,
+                lag_bits=lag,errors_by_lag=errors_by_lag,
                 raw_Mbps=rate,timing_review_required=True)
     Path(__file__).with_name("result.json").write_text(json.dumps(result,indent=2))
-    print(f"RATE={rate} MHz  BITS={bits}  ERRORS={errors}  BER={errors/bits:.9g}",flush=True)
+    print(f"RATE={rate} MHz  BEST_LAG={lag}  BITS={bits}  ERRORS={errors}  BER={errors/bits:.9g}",flush=True)
     print("IO_BENCH_PASS" if errors==0 else "IO_BENCH_ERRORS",flush=True)
     jtag.reset_tap()
 except Exception as e:
